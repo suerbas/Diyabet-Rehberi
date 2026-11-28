@@ -12,8 +12,6 @@ on:
         description: 'Liste yeni olmasa da yeniden üret'
         type: boolean
         default: false
-  push:
-    branches: [titck-otomatik] # GEÇİCİ: ilk deneme için, birleştirmeden önce kaldırılacak
 
 permissions:
   contents: write
@@ -39,7 +37,7 @@ jobs:
 
       - name: TİTCK listesini kontrol et
         id: titck
-        run: python scripts/titck_update.py ${{ (inputs.force || github.event_name == 'push') && '--force' || '' }} --summary "$RUNNER_TEMP/ozet.md"
+        run: python scripts/titck_update.py ${{ inputs.force && '--force' || '' }} --summary "$RUNNER_TEMP/ozet.md"
 
       - uses: actions/setup-node@v4
         if: steps.titck.outputs.changed == 'true'

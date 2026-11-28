@@ -328,12 +328,14 @@ const CaseStudies: React.FC = () => {
           <h3 className="text-2xl md:text-3xl font-black leading-tight mb-4">{item.c.title}</h3>
           <p className="text-slate-800 leading-relaxed md:text-lg">{item.c.description}</p>
 
+          {/* Lines come from the 2px gap over a black background, so they never break;
+              an odd last finding spans both columns instead of leaving an empty cell */}
           {item.c.findings && (
-            <dl className="mt-5 grid sm:grid-cols-2 border-[3px] border-black bg-[#f2efe6]">
-              {item.c.findings.map((f, i) => {
+            <dl className="mt-5 grid sm:grid-cols-2 gap-[2px] bg-black border-[3px] border-black">
+              {item.c.findings.map((f, i, arr) => {
                 const { label, value } = splitFinding(f);
                 return (
-                  <div key={f} className={`px-4 py-2.5 flex items-baseline justify-between gap-3 border-black ${i > 0 ? 'border-t-2' : ''} ${i === 1 ? 'sm:border-t-0' : ''} ${i % 2 === 1 ? 'sm:border-l-2' : ''}`}>
+                  <div key={f} className={`bg-[#f2efe6] px-4 py-2.5 flex items-baseline justify-between gap-3 ${i === arr.length - 1 && i % 2 === 0 ? 'sm:col-span-2' : ''}`}>
                     <dt className="text-sm text-slate-700">{label}</dt>
                     {value && <dd className="font-mono text-sm font-bold text-right">{value}</dd>}
                   </div>

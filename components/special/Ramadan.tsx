@@ -2,33 +2,49 @@ import React, { useState } from 'react';
 import { Moon, AlertOctagon, Calculator } from 'lucide-react';
 import { SectionTitle, DataTable, Card, Bullets, NumField, parseNum, R } from '../shared/ui';
 
-const round = (n: number) => Math.round(n);
+// TEMD 2026, Şekil 18.1: Ramazanda diyabet yönetimi
+const riskGroups = [
+  {
+    name: 'Çok yüksek risk', verdict: 'Oruç tutamaz',
+    box: 'border-rose-300 bg-rose-50', head: 'text-rose-800',
+    items: ['Tip 1 diyabet, gebelik', 'Akut hastalık, diyaliz', 'Bilişsel bozukluk, yoğun fizik aktivite', 'Ciddi veya tekrarlayan hipoglisemi', 'APG > 300 mg/dL, HbA1c > %10', 'Son 3 ayda DKA veya HHD'],
+  },
+  {
+    name: 'Yüksek risk', verdict: 'Oruç tutmamalı',
+    box: 'border-orange-300 bg-orange-50', head: 'text-orange-800',
+    items: ['APG 150-300 mg/dL, HbA1c %8-10', 'Orta derecede hipoglisemi', 'Ciddi retinopati, nefropati, nöropati veya makrovasküler hastalık', 'Yalnız yaşayan, insülin/SU kullanan hasta', 'Ciddi sağlık sorunu, yaş > 75'],
+  },
+  {
+    name: 'Orta risk', verdict: 'Sakıncalı olabilir',
+    box: 'border-amber-300 bg-amber-50', head: 'text-amber-800',
+    items: ['Yaşam tarzı, metformin, AGİ, pioglitazon, DPP-4 İ, GLP-1 RA veya glinid ile HbA1c < %8', 'Önemli sağlık sorunu yok'],
+    note: 'Israr ederse: daha sık SMBG, önerilere uyum, gerekirse tedavi düzenlemesi.',
+  },
+  {
+    name: 'Düşük risk', verdict: 'Genellikle iyi tolere eder',
+    box: 'border-emerald-300 bg-emerald-50', head: 'text-emerald-800',
+    items: ['Yaşam tarzı, metformin, AGİ, pioglitazon veya DPP-4 İ ile HbA1c < %7', 'Önemli sağlık sorunu yok'],
+  },
+];
 
-const InsulinCalc: React.FC = () => {
+const BasalCalc: React.FC = () => {
   const [basal, setBasal] = useState('');
-  const [sahur, setSahur] = useState('');
   const b = parseNum(basal, R.insulinDose);
-  const s = parseNum(sahur, R.insulinDose);
 
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-      <h4 className="font-bold text-lg text-slate-900 flex items-center gap-2"><Calculator size={20} className="text-primary" /> Ramazan insülin doz ayarı</h4>
-      <p className="text-sm text-slate-500 mt-1 mb-4">Ramazan öncesi kullanılan dozları girin.</p>
-      <div className="grid sm:grid-cols-2 gap-4">
-        <NumField label="Günlük bazal insülin" value={basal} range={R.insulinDose} onChange={setBasal} placeholder="örn. 30" suffix="Ü" />
-        <NumField label="Sahura denk gelen hızlı analog dozu" value={sahur} range={R.insulinDose} onChange={setSahur} placeholder="örn. 8" suffix="Ü" />
-      </div>
-      <div className="grid sm:grid-cols-2 gap-3 mt-5" aria-live="polite">
-        <div className="border border-violet-200 bg-violet-50 rounded-xl p-4">
-          <div className="text-xs text-violet-700">Bazal insülin → iftarda, %15-30 azaltılmış</div>
-          <div className="text-2xl font-bold text-violet-900 mt-1">{b !== null && b > 0 ? `${round(b * 0.7)}-${round(b * 0.85)} Ü` : '—'}</div>
-        </div>
-        <div className="border border-sky-200 bg-sky-50 rounded-xl p-4">
-          <div className="text-xs text-sky-700">Sahur hızlı analog, %25-50 azaltılmış</div>
-          <div className="text-2xl font-bold text-sky-900 mt-1">{s !== null && s > 0 ? `${round(s * 0.5)}-${round(s * 0.75)} Ü` : '—'}</div>
+      <h4 className="font-bold text-lg text-slate-900 flex items-center gap-2"><Calculator size={20} className="text-primary" /> Bazal insülin doz ayarı</h4>
+      <p className="text-sm text-slate-500 mt-1 mb-4">
+        İnsülin kullanan hastanın oruç tutmaması daha uygundur. Bu hesap yalnızca oruçta ısrar eden ve günde tek doz bazal insülin kullanan hasta içindir.
+      </p>
+      <div className="grid sm:grid-cols-2 gap-4 items-end">
+        <NumField label="Ramazan öncesi günlük bazal insülin" value={basal} range={R.insulinDose} onChange={setBasal} placeholder="örn. 30" suffix="Ü" />
+        <div className="border border-violet-200 bg-violet-50 rounded-xl p-4" aria-live="polite">
+          <div className="text-xs text-violet-700">İftarda, %20 azaltılmış doz</div>
+          <div className="text-2xl font-bold text-violet-900 mt-1">{b !== null && b > 0 ? `${Math.round(b * 0.8)} Ü` : '—'}</div>
         </div>
       </div>
-      <p className="text-xs text-slate-500 mt-3">İftar öğün dozu genellikle olağan akşam dozu gibi sürdürülür. Hipoglisemi riski yüksekse aralığın düşük ucu seçilir; ilk günlerde sık glukoz ölçümüyle titre edilir.</p>
+      <p className="text-xs text-slate-500 mt-3">Doz, pik etkisi gün içine düşmeyecek şekilde iftara alınır. Bazal-bolus (çoklu) insülin şemasında öğün dozlarını değiştirerek oruç tutmak TEMD'ce riskli bulunur ve önerilmez.</p>
     </div>
   );
 };
@@ -36,62 +52,70 @@ const InsulinCalc: React.FC = () => {
 const Ramadan: React.FC = () => (
   <div className="max-w-5xl mx-auto space-y-10">
     <div>
-      <SectionTitle icon={<Moon size={20} />} sub="Ramazandan 6-8 hafta önce IDF-DAR risk skoru hesaplanır ve tedavi planı yapılır.">Ramazan öncesi risk değerlendirmesi</SectionTitle>
-      <div className="grid sm:grid-cols-3 gap-3">
-        <div className="border border-emerald-200 bg-emerald-50 rounded-xl p-4 text-center">
-          <div className="text-xs text-emerald-700">Düşük risk</div>
-          <div className="text-2xl font-bold text-emerald-900">≤ 3 puan</div>
-          <div className="text-xs text-emerald-800 mt-1">Oruç tutabilir; eğitim ve doz ayarı</div>
-        </div>
-        <div className="border border-amber-200 bg-amber-50 rounded-xl p-4 text-center">
-          <div className="text-xs text-amber-700">Orta risk</div>
-          <div className="text-2xl font-bold text-amber-900">3,5-6 puan</div>
-          <div className="text-xs text-amber-800 mt-1">Dikkatli izlemle tutabilir; sık glukoz ölçümü</div>
-        </div>
-        <div className="border border-rose-200 bg-rose-50 rounded-xl p-4 text-center">
-          <div className="text-xs text-rose-700">Yüksek risk</div>
-          <div className="text-2xl font-bold text-rose-900">&gt; 6 puan</div>
-          <div className="text-xs text-rose-800 mt-1">Oruç tutması önerilmez</div>
-        </div>
+      <SectionTitle icon={<Moon size={20} />} sub="Oruç tutmak isteyen hasta ramazandan 4-8 hafta önce değerlendirilir; önce risk grubu belirlenir, öneriler buna göre yapılır. Daha kısa sürede yapılan tedavi değişiklikleri orucun ilk günlerinde sorun çıkarabileceğinden önerilmez.">Ramazan öncesi risk değerlendirmesi</SectionTitle>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {riskGroups.map(g => (
+          <div key={g.name} className={`border rounded-xl p-4 ${g.box}`}>
+            <div className={`text-xs font-semibold uppercase tracking-wide ${g.head}`}>{g.name}</div>
+            <div className="text-lg font-bold text-slate-900 mt-1 mb-2">{g.verdict}</div>
+            <ul className="text-sm text-slate-700 space-y-1 list-disc pl-4">
+              {g.items.map(i => <li key={i}>{i}</li>)}
+            </ul>
+            {g.note && <p className="text-xs text-slate-700 mt-2">{g.note}</p>}
+          </div>
+        ))}
       </div>
+      <p className="text-xs text-slate-500 mt-3">Kaynak: TEMD 2026, Şekil 18.1. Çok yüksek ve yüksek riskli hastalar oruç tutmamalı ve bunun nedeni kendilerine anlatılmalıdır. Hekimin amacı oruca teşvik değil, ısrar eden hastayı zarardan korumaktır.</p>
     </div>
 
     <div className="grid md:grid-cols-2 gap-4">
-      <Card title="Oruç tutması önerilmeyenler" tone="red">
+      <Card title="Ayrıca oruç önerilmeyen durumlar (ADA)" tone="red">
         <Bullets items={[
-          'Tip 1 diyabet',
-          'Son 3 ayda ağır hipoglisemi veya DKA / HHD öyküsü',
-          'Evre 4-5 kronik böbrek hastalığı',
-          'Gebeler',
+          'Gebelik',
+          'Hipoglisemi farkındalığının bozulması',
+          'İleri evre böbrek yetmezliği (özellikle eGFR < 30 mL/dk)',
+          'Stabil olmayan makrovasküler hastalık',
+          'Bilişsel bozukluk, ileri kırılganlık',
         ]} />
       </Card>
-      <Card title="Orucu hemen bozma kriterleri" tone="amber">
-        <p className="flex gap-2 mb-2"><AlertOctagon size={16} className="shrink-0 mt-0.5 text-amber-600" /><span>Aşağıdakilerden biri varsa oruç derhal sonlandırılır:</span></p>
+      <Card title="Orucu bozma kriterleri" tone="amber">
+        <p className="flex gap-2 mb-2"><AlertOctagon size={16} className="shrink-0 mt-0.5 text-amber-600" /><span>Hipoglisemi hissedilirse hemen parmak ucu ölçümü yapılır. Oruç şu durumlarda bozulur:</span></p>
         <Bullets items={[
-          <>Kan şekeri <strong>&lt; 70 mg/dL</strong></>,
+          <>Kan şekeri <strong>&lt; 70 mg/dL</strong>; belirtilerle birlikteyse oruca devam etmek hayati risk taşır</>,
           <>Kan şekeri <strong>&gt; 300 mg/dL</strong></>,
-          'Hipoglisemi belirtileri, akut hastalık veya dehidratasyon',
+          'Akut hastalık veya dehidratasyon',
         ]} />
-        <p className="mt-2 text-xs">Parmak ucu glukoz ölçümü orucu bozmaz; gün içinde özellikle öğleden sonra ölçüm önerilir.</p>
+        <p className="mt-2 text-xs">Parmak ucu glukoz ölçümü orucu bozmaz. Oruçta glukoz her zamankinden daha sık ölçülmelidir.</p>
       </Card>
     </div>
 
     <div>
-      <SectionTitle sub="Tedavi iftar ve sahura göre yeniden düzenlenir.">İlaç ayarları</SectionTitle>
+      <SectionTitle sub="Glukozu regüle, dehidratasyona yatkınlık yaratan hastalığı olmayan ve mikro/makrovasküler değerlendirmesi yapılmış hastada metformin, pioglitazon, AGİ ve DPP-4 İ ile oruç genellikle iyi tolere edilir.">İlaç ayarları</SectionTitle>
       <DataTable
-        head={['İlaç', 'Ramazanda yaklaşım']}
+        head={['İlaç', 'Ramazanda yaklaşım (TEMD 2026)']}
         rows={[
-          ['Metformin', 'Doz değişmez; iftar ve sahura bölünür'],
-          ['DPP-4 inhibitörleri', 'Doz değişmez; iftarda alınabilir'],
-          ['SGLT2 inhibitörleri', 'Doz değişmez; iftarda alınır, iftar-sahur arası bol sıvı şartıyla'],
-          ['Sülfonilüreler', 'Doz azaltılır, iftara alınır; hipoglisemi riski yüksek'],
-          ['Bazal insülin', 'İftarda verilir, doz %15-30 azaltılır'],
-          ['Sahur hızlı analog', 'Doz %25-50 azaltılır'],
+          ['Metformin', 'Günde 3 doz alınıyorsa iftar ve sahur olmak üzere 2 doza geçilir; hipoglisemi riski en düşük'],
+          ['DPP-4 inhibitörleri', 'Genellikle güvenli; doz değişmez'],
+          ['Pioglitazon, AGİ', 'Glukoz regüleyse genellikle iyi tolere edilir'],
+          ['GLP-1 RA', 'Gastrointestinal yan etkiler nedeniyle ramazandan en az 4-8 hafta önce başlanmış olmalı'],
+          ['SGLT2 inhibitörleri', 'Diüretik kullananlarda ve yaşlılarda hipovolemi riski nedeniyle oruç önerilmez. Başlanacaksa ramazandan 4-8 hafta önce başlanır ve izlenir'],
+          ['Sülfonilüreler', 'Sabah/sahur dozu iftar öncesi hipoglisemi yapar; alternatif tedaviye geçilir. Düşük dozla regüleyse iftara kaydırılabilir; yüksek doz çoklu ilaçla regüle hastada oruç önerilmez. Gliklazid görece daha güvenli'],
+          ['Glinidler', 'Kısa etkili; sahur ve iftarda alınabilir'],
+          ['Bazal insülin (tek doz)', 'Oruç tutmaması daha uygun. Israr ederse iftara alınır, doz %20 azaltılır'],
+          ['Bazal-bolus (çoklu) insülin', 'Öğün dozlarını değiştirerek oruç tutmak riskli bulunur; önerilmez'],
         ]}
       />
     </div>
 
-    <InsulinCalc />
+    <BasalCalc />
+
+    <Card title="Hastaya anlatılacaklar">
+      <Bullets items={[
+        'İftarda büyük hacimli tek öğün yerine öğünler bölünür; yeterli sıvı alınır.',
+        'Ramazan Bayramı’nda yüksek karbonhidratlı beslenme nedeniyle hiperglisemiye dikkat edilir, glukoz izlenir.',
+        'Ramazan bitince ramazan öncesi tedavi rejimine dönülür.',
+      ]} />
+    </Card>
   </div>
 );
 

@@ -1,7 +1,8 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense } from 'react';
+import { lazyPage } from './shared/lazyPage';
 import { ArrowRight, ArrowUpRight, TrendingUp, Users, AlertCircle, ClipboardList, Salad, Pill, HeartPulse, ShieldPlus, BookOpen } from 'lucide-react';
 // The chart library is large; load it after the page text so the home page appears sooner
-const PrevalenceChart = lazy(() => import('./PrevalenceChart'));
+const PrevalenceChart = lazyPage(() => import('./PrevalenceChart'));
 import { Link, useNavigate } from 'react-router-dom';
 
 const sections = [

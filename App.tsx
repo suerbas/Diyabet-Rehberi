@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { HashRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Navigation from './components/Navigation';
 import Hero from './components/Hero';
@@ -7,14 +7,15 @@ import BackToTop from './components/BackToTop';
 import Ticker from './components/Ticker';
 import NotFound from './components/NotFound';
 import { SearchLanding } from './components/search/SiteSearch';
+import { lazyPage, PageErrorBoundary } from './components/shared/lazyPage';
 
 // Each section loads on first visit, so the home page does not download every page's code
-const DiagnosisSection = lazy(() => import('./components/DiagnosisSection'));
-const Lifestyle = lazy(() => import('./components/Lifestyle'));
-const Treatment = lazy(() => import('./components/Treatment'));
-const Complications = lazy(() => import('./components/Complications'));
-const SpecialGroups = lazy(() => import('./components/SpecialGroups'));
-const CaseStudies = lazy(() => import('./components/CaseStudies'));
+const DiagnosisSection = lazyPage(() => import('./components/DiagnosisSection'));
+const Lifestyle = lazyPage(() => import('./components/Lifestyle'));
+const Treatment = lazyPage(() => import('./components/Treatment'));
+const Complications = lazyPage(() => import('./components/Complications'));
+const SpecialGroups = lazyPage(() => import('./components/SpecialGroups'));
+const CaseStudies = lazyPage(() => import('./components/CaseStudies'));
 
 const PageLoading: React.FC = () => (
   <div className="max-w-5xl mx-auto px-4 py-24 font-mono text-sm text-slate-700" role="status">Yükleniyor…</div>
@@ -60,6 +61,11 @@ const useReveal = () => {
   }, []);
 };
 
+const RouteBoundary: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { pathname } = useLocation();
+  return <PageErrorBoundary resetKey={pathname}>{children}</PageErrorBoundary>;
+};
+
 const App: React.FC = () => {
   useReveal();
   return (
@@ -71,6 +77,7 @@ const App: React.FC = () => {
         <Navigation />
         <main className="flex-grow pt-[66px]">
           <Ticker />
+          <RouteBoundary>
           <Suspense fallback={<PageLoading />}>
           <Routes>
             <Route path="/" element={<Hero />} />
@@ -107,6 +114,7 @@ const App: React.FC = () => {
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>
+          </RouteBoundary>
         </main>
         <Footer />
       </div>

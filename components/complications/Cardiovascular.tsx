@@ -115,7 +115,7 @@ const Cardiovascular: React.FC = () => (
     <div className="grid md:grid-cols-2 gap-4">
       <Card title="Antiagregan" tone="sky">
         <Bullets items={[
-          <><strong>Sekonder koruma:</strong> ASKVH olan tüm diyabetlilerde aspirin 75-100 mg/gün; intoleransta klopidogrel 75 mg.</>,
+          <><strong>Sekonder koruma:</strong> ASKVH olan tüm diyabetlilerde aspirin 75-150 mg/gün; intoleransta klopidogrel 75 mg.</>,
           <><strong>Primer koruma:</strong> ≥ 50 yaş, yüksek KV riskli ve kanama riski düşük seçilmiş hastalarda düşünülebilir.</>,
           'Yüksek GİS veya intrakraniyal kanama riskinde kaçınılır.',
         ]} />

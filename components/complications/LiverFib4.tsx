@@ -16,7 +16,7 @@ const LiverFib4: React.FC = () => {
 
   let result: { label: string; tone: string; action: string } | null = null;
   if (fib4 !== null && isFinite(fib4)) {
-    if (fib4 < lowCut) result = { label: 'Düşük risk', tone: 'border-emerald-200 bg-emerald-50 text-emerald-900', action: 'Yaşam tarzı ve kilo kaybı; FIB-4’ü 1-2 yılda bir tekrarla.' };
+    if (fib4 < lowCut) result = { label: 'Düşük risk', tone: 'border-emerald-200 bg-emerald-50 text-emerald-900', action: 'Yaşam tarzı ve kilo kaybı; FIB-4’ü yılda bir tekrarla (TEMD).' };
     else if (fib4 <= 2.67) result = { label: 'Belirsiz / orta risk', tone: 'border-amber-200 bg-amber-50 text-amber-900', action: 'Vibrasyon kontrollü elastografi (FibroScan) veya ELF testi ile ikinci basamak değerlendirme.' };
     else result = { label: 'Yüksek ileri fibroz riski', tone: 'border-rose-200 bg-rose-50 text-rose-900', action: 'Hepatoloji/gastroenteroloji sevki. GLP-1 RA, tirzepatid veya pioglitazon değerlendirilir; viral, otoimmün ve kalıtsal nedenler dışlanır.' };
   }
@@ -54,7 +54,7 @@ const LiverFib4: React.FC = () => {
       <DataTable
         head={['FIB-4', 'İleri fibroz riski', 'Yaklaşım']}
         rows={[
-          ['< 1,30 (≥ 65 yaşta < 2,0)', 'Düşük', 'Yaşam tarzı + kilo kaybı; 1-2 yılda bir tekrar'],
+          ['< 1,30 (≥ 65 yaşta < 2,0)', 'Düşük', 'Yaşam tarzı + kilo kaybı; yılda bir tekrar'],
           ['1,30-2,67', 'Belirsiz / orta', 'Elastografi (VCTE) veya ELF'],
           ['> 2,67', 'Yüksek', 'Hepatoloji sevki; MASH tedavisi'],
         ]}

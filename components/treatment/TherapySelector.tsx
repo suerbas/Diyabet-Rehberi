@@ -96,7 +96,7 @@ function buildRules(sel: Set<string>, hba1c: number | null, katabolik: boolean):
   if (sel.has('askvh')) {
     r.push({ drug: 'glp1', level: 'oncelikli', reason: 'ASKVH: KV yararı kanıtlı GLP-1 RA, HbA1c’den bağımsız eklenir.' });
     r.push({ drug: 'sglt2', level: 'oncelikli', reason: 'ASKVH: KV yararı kanıtlı SGLT2-İ, HbA1c’den bağımsız eklenir.' });
-    notes.push('ASKVH: LDL-K < 55 mg/dL (yüksek yoğunluklu statin ± ezetimib), KB 120-130/70-80 mmHg, sekonder korumada aspirin 75-100 mg.');
+    notes.push('ASKVH: LDL-K < 55 mg/dL (yüksek yoğunluklu statin ± ezetimib), KB 120-130/70-80 mmHg, sekonder korumada aspirin 75-150 mg/gün.');
   }
   if (sel.has('ky')) {
     r.push({ drug: 'sglt2', level: 'oncelikli', reason: 'Kalp yetersizliği: düşük ve korunmuş EF’de SGLT2-İ zorunlu tercih.' });
@@ -116,18 +116,18 @@ function buildRules(sel: Set<string>, hba1c: number | null, katabolik: boolean):
     r.push({ drug: 'finerenon', level: 'uygun', reason: 'RAS blokajına rağmen AKO ≥ 30 ve K⁺ ≤ 4,8 ise eklenir (eGFR ≥ 25); 1. ayda K⁺/eGFR kontrolü.' });
   }
   if (sel.has('masld')) {
-    r.push({ drug: 'glp1', level: 'oncelikli', reason: 'MASLD/MASH: kilo kaybı ve steatohepatit gerilemesi.' });
-    r.push({ drug: 'tirzepatid', level: 'oncelikli', reason: 'MASLD/MASH: en güçlü kilo kaybı; MASH yararı.' });
-    if (!sel.has('ky')) r.push({ drug: 'tzd', level: 'uygun', reason: 'MASH’ta etkili; KY yoksa düşünülebilir (kilo artışı, ödem, kırık riski).' });
-    notes.push('FIB-4 < 1,3: 1-2 yılda bir tekrar · 1,3-2,67: elastografi · > 2,67: hepatoloji sevki.');
+    r.push({ drug: 'glp1', level: 'oncelikli', reason: 'MASLD/MASH: TEMD’de tercih edilen grup (A); kilo kaybı ve steatohepatit gerilemesi.' });
+    r.push({ drug: 'tirzepatid', level: 'uygun', reason: 'MASLD/MASH: TEMD’de GLP-1 RA’ya alternatif (B); güçlü kilo kaybı, olası MASH yararı.' });
+    if (!sel.has('ky')) r.push({ drug: 'tzd', level: 'uygun', reason: 'MASH’ta alternatif (TEMD, B); KY yoksa düşünülebilir (kilo artışı, ödem, kırık riski).' });
+    notes.push('FIB-4 her tip 2 diyabetlide yılda bir hesaplanır · ≥ 1,3: elastografi · > 2,67 veya elastografide riskli: gastroenteroloji/hepatoloji sevki.');
   }
   if (sel.has('obezite')) {
-    r.push({ drug: 'tirzepatid', level: 'oncelikli', reason: 'Obezite: %15-20 kilo kaybı potansiyeli.' });
-    r.push({ drug: 'glp1', level: 'oncelikli', reason: 'Obezite: semaglutid ile %10-15 kilo kaybı.' });
-    r.push({ drug: 'sglt2', level: 'uygun', reason: 'Hafif kilo kaybı (~2-3 kg).' });
+    r.push({ drug: 'tirzepatid', level: 'oncelikli', reason: 'Obezite: tip 2 diyabette en güçlü kilo kaybı (~%10-15).' });
+    r.push({ drug: 'glp1', level: 'oncelikli', reason: 'Obezite: semaglutid 1-2 mg ile ~%5-8 kilo kaybı.' });
+    r.push({ drug: 'sglt2', level: 'uygun', reason: 'Hafif kilo kaybı (ortalama ~2 kg).' });
     r.push({ drug: 'su', level: 'kacin', reason: 'Obezite: kilo artışı yapar.' });
     if (!sel.has('masld')) r.push({ drug: 'tzd', level: 'kacin', reason: 'Obezite: kilo artışı ve sıvı retansiyonu.' });
-    notes.push('≥ %15 kilo kaybı remisyon sağlayabilir; BKİ ≥ 35 ve kontrolsüz DM’de metabolik cerrahi değerlendirilir.');
+    notes.push('≥ %15 kilo kaybı remisyon sağlayabilir (ADA). Metabolik cerrahi: BKİ ≥ 40’ta glisemiden bağımsız, BKİ ≥ 35’te yeterli tedaviye rağmen glisemi kontrolsüzse değerlendirilir (TEMD).');
   }
   if (sel.has('hipo')) {
     r.push({ drug: 'su', level: 'kacin', reason: 'Hipoglisemi riski: düşme, aritmi ve demans progresyonu ile ilişkili.' });
@@ -160,10 +160,10 @@ function buildRules(sel: Set<string>, hba1c: number | null, katabolik: boolean):
       drug: 'insulin',
       level: 'oncelikli',
       reason: katabolik
-        ? 'Semptomatik/katabolik hiperglisemi (kilo kaybı, poliüri, ketozis): glukoz toksisitesini kırmak için bazal insülin.'
-        : 'HbA1c ≥ %9 (veya APG ≥ 250-300): 10 Ü veya 0,1-0,2 Ü/kg bazal insülin düşünülür.',
+        ? 'Semptomatik/katabolik hiperglisemi (kilo kaybı, poliüri, ketozis): TEMD’ye göre tedaviye insülinle başlanır, tercihen bazal-bolus ve mümkünse metforminle birlikte.'
+        : 'HbA1c ≥ %9 (ya da APG > 250, rastgele PG > 300 mg/dL): monoterapideyse üçlü tedavi veya insülin, ikili/üçlü tedavideyse insülin eklenir (TEMD Şekil 9.3). Bazal başlangıç 10 Ü veya 0,1-0,2 Ü/kg.',
     });
-    if (katabolik) notes.push('Katabolik tabloda LADA için Anti-GAD ve C-peptid istenir. Antikor negatif ve C-peptid yüksekse 8-12 hafta sonra insülin azaltılıp GLP-1 RA/SGLT2-İ’ye geçilebilir.');
+    if (katabolik) notes.push('Katabolik tabloda LADA için Anti-GAD ve C-peptid istenir. Antikor negatif ve C-peptid yeterliyse glukoz toksisitesi kırıldıktan sonra tedavi gözden geçirilir; insülin azaltılıp GLP-1 RA/SGLT2-İ’ye geçilebilir (geçilmezse sık hipoglisemi ve kilo artışı olur).');
   }
 
   return { rules: r, notes };

@@ -541,8 +541,8 @@ export const titckBrands: Record<string, { packages: number; brands: TitckBrand[
       {
         "n": "Lantus",
         "s": [
-          "100 U/mL",
-          "100 IU/mL"
+          "100 IU/mL",
+          "100 U/mL"
         ]
       },
       {
@@ -1034,8 +1034,8 @@ export const titckBrands: Record<string, { packages: number; brands: TitckBrand[
       {
         "n": "Humalog",
         "s": [
-          "100 U/mL",
           "100 IU/mL",
+          "100 U/mL",
           "200 U/mL"
         ]
       }
@@ -1047,22 +1047,22 @@ export const titckBrands: Record<string, { packages: number; brands: TitckBrand[
       {
         "n": "Humalog Mix",
         "s": [
-          "100 U/mL",
-          "100 IU/mL"
+          "100 IU/mL",
+          "100 U/mL"
         ]
       },
       {
         "n": "Humalog Mix25",
         "s": [
-          "100 U/mL",
-          "100 IU/mL"
+          "100 IU/mL",
+          "100 U/mL"
         ]
       },
       {
         "n": "Humalog Mix50",
         "s": [
-          "100 U/mL",
-          "100 IU/mL"
+          "100 IU/mL",
+          "100 U/mL"
         ]
       }
     ],

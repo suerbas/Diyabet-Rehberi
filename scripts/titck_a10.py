@@ -1,6 +1,6 @@
 """Build components/treatment/drugListBrands.ts from the TİTCK licensed products list.
 
-Usage: python -I gen.py <titck.xlsx> <out.ts> <list-date>
+Usage: python -I scripts/titck_a10.py <titck.xlsx> <out.ts> <list-date>  (normally run via scripts/titck_update.py)
 Keeps ATC A10* rows whose suspension column is 0, drops sweeteners (A10X),
 groups packages into brand + strengths under a canonical ingredient key.
 """
@@ -138,7 +138,7 @@ data = {}
 for k, brands in groups.items():
     items = []
     for b, st in sorted(brands.items(), key=lambda x: display(x[0])):
-        st = sorted({s for s in st if s}, key=skey)
+        st = sorted({s for s in st if s}, key=lambda s: (skey(s), s))
         items.append({'n': display(b), 's': st})
     data[k] = {'packages': counts[k], 'brands': items}
 

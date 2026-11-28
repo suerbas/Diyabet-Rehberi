@@ -1,0 +1,75 @@
+# Haftalık TİTCK kontrolü: yeni "Ruhsatlı Beşeri Tıbbi Ürünler Listesi" yayımlandıysa
+# İlaç Listesi verisini (components/treatment/drugListBrands.ts) yeniden üretir ve PR açar.
+# Elle çalıştırmak: GitHub → Actions → "TİTCK ilaç listesi" → Run workflow.
+name: TİTCK ilaç listesi
+
+on:
+  schedule:
+    - cron: '0 6 * * 6' # Cumartesi 06:00 UTC (09:00 TSİ); TİTCK listeyi genellikle cuma yayımlar
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Liste yeni olmasa da yeniden üret'
+        type: boolean
+        default: false
+  push:
+    branches: [titck-otomatik] # GEÇİCİ: ilk deneme için, birleştirmeden önce kaldırılacak
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: titck
+  cancel-in-progress: false
+
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: openpyxl kur
+        run: pip install openpyxl==3.1.5
+
+      - name: TİTCK listesini kontrol et
+        id: titck
+        run: python scripts/titck_update.py ${{ (inputs.force || github.event_name == 'push') && '--force' || '' }} --summary "$RUNNER_TEMP/ozet.md"
+
+      - uses: actions/setup-node@v4
+        if: steps.titck.outputs.changed == 'true'
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Siteyi derlemeyi dene
+        if: steps.titck.outputs.changed == 'true'
+        run: npm ci && npm run build
+
+      - name: PR aç
+        if: steps.titck.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATE: ${{ steps.titck.outputs.date }}
+        run: |
+          if git diff --quiet -- components/treatment/drugListBrands.ts; then
+            echo "Üretilen dosya aynı; PR gerekmiyor."
+            exit 0
+          fi
+          branch="titck/$(echo "$DATE" | awk -F. '{print $3"-"$2"-"$1}')"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "$branch zaten var; yeni PR açılmadı."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add components/treatment/drugListBrands.ts
+          git commit -m "İlaç listesi: TİTCK $DATE"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "İlaç listesi: TİTCK $DATE" --body-file "$RUNNER_TEMP/ozet.md"

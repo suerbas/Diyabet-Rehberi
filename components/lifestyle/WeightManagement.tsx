@@ -94,8 +94,8 @@ const WeightManagement: React.FC = () => (
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <Card title="Orlistat 3×120 mg">Pankreatik lipaz inhibisyonu; yağda eriyen vitamin desteği gerekir.</Card>
         <Card title="Liraglutid 3,0 mg/gün">16. haftada ≥ %5 kilo kaybı yoksa kesilir.</Card>
-        <Card title="Semaglutid 2,4 mg/hafta">Ortalama %10-15 kilo kaybı; SELECT çalışmasında KV koruma.</Card>
-        <Card title="Tirzepatid 5-15 mg/hafta">GIP/GLP-1 çift agonist; %15-21 kilo kaybı.</Card>
+        <Card title="Semaglutid 2,4 mg/hafta">Tip 2 diyabette ortalama ~%10 (diyabetsizlerde ~%15) kilo kaybı; SELECT çalışmasında KV koruma.</Card>
+        <Card title="Tirzepatid 5-15 mg/hafta">GIP/GLP-1 çift agonist; tip 2 diyabette ~%13-15 (diyabetsizlerde ~%20) kilo kaybı.</Card>
       </div>
     </div>
 

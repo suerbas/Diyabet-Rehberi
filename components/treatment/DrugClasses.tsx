@@ -48,7 +48,7 @@ const drugData: DrugClass[] = [
     mechanism: 'Proksimal tübülde glukoz geri emilimini bloke eder; natriürez ve tübüloglomerüler geri bildirim ile kardiyorenal koruma.',
     hba1c: '%0,7-1,2',
     hypo: { text: 'Düşük (SU/insülinsiz)', effect: 'iyi' },
-    weight: { text: '~2-3 kg kayıp', effect: 'iyi' },
+    weight: { text: '~2 kg kayıp', effect: 'iyi' },
     renal: 'Organ koruma için başlama sınırı: empagliflozin eGFR ≥ 20, dapagliflozin ≥ 25 · eGFR < 45’te glisemik etki azalır',
     agents: [
       { name: 'Dapagliflozin', brands: 'Forziga, Daplig, Jaglif', dose: '5-10 mg günde 1 kez, yemekten bağımsız' },
@@ -97,7 +97,7 @@ const drugData: DrugClass[] = [
     mechanism: 'GIP ve GLP-1 reseptörlerinde çift inkretin agonizması.',
     hba1c: '%1,8-2,4',
     hypo: { text: 'Düşük (SU/insülinsiz)', effect: 'iyi' },
-    weight: { text: '%15-20+ kayıp', effect: 'iyi' },
+    weight: { text: '~%10-15 kayıp', effect: 'iyi' },
     renal: 'eGFR ≥ 15’te doz ayarı gerekmez · < 15’te mümkünse kullanılmaz; dehidratasyondan kaçın',
     agents: [
       { name: 'Tirzepatid', brands: 'Mounjaro', dose: 'Haftada 1: 2,5 mg × 4 hafta → idame 5 mg; 4 haftada bir 2,5 mg artırılabilir (maks. 15 mg)' },

@@ -27,7 +27,9 @@ const rows: Row[] = [
   },
   {
     drug: 'GLP-1 RA', group: 'Enjektabl',
-    eval: e => e >= 15 ? { status: 'ok', text: 'Liraglutid, dulaglutid, semaglutid doz ayarsız. Kusma/dehidratasyonda AKI riskine dikkat.' }
+    eval: e => e >= 50 ? { status: 'ok', text: 'Liraglutid, dulaglutid, semaglutid, eksenatid doz ayarsız. Kusma/dehidratasyonda AKI riskine dikkat.' }
+      : e >= 30 ? { status: 'ok', text: 'Liraglutid, dulaglutid, semaglutid doz ayarsız. Eksenatid: 5 → 10 µg’a çıkarken dikkat.' }
+      : e >= 15 ? { status: 'dikkat', text: 'Liraglutid, dulaglutid, semaglutid doz ayarsız. Eksenatid kullanılmaz (eGFR < 30).' }
       : { status: 'hayir', text: 'Mümkünse kullanılmaz; TEMD eGFR < 15’te yalnızca insülin önerir.' },
   },
   {
@@ -45,8 +47,14 @@ const rows: Row[] = [
   {
     drug: 'Vildagliptin', group: 'Oral',
     eval: e => e >= 50 ? { status: 'ok', text: '2x50 mg/gün.' }
-      : e >= 15 ? { status: 'dikkat', text: '1x50 mg/gün.' }
+      : e >= 15 ? { status: 'dikkat', text: '1x50 mg/gün (TEMD: eGFR < 30’da; KÜB: eGFR < 50’de).' }
       : { status: 'hayir', text: 'Tercihen kullanılmaz; TEMD eGFR < 15’te yalnızca insülin önerir.' },
+  },
+  {
+    drug: 'Saksagliptin', group: 'Oral',
+    eval: e => e >= 45 ? { status: 'ok', text: '5 mg/gün. Kalp yetersizliğinde kullanılmaz.' }
+      : e >= 15 ? { status: 'dikkat', text: '2,5 mg/gün (doz %50 azaltılır).' }
+      : { status: 'hayir', text: 'Kontrendike (eGFR < 15).' },
   },
   {
     drug: 'Linagliptin', group: 'Oral',
@@ -54,7 +62,7 @@ const rows: Row[] = [
       : { status: 'dikkat', text: 'Doz ayarsız kullanılabildiği gösterilmiştir; ancak TEMD eGFR < 15’te yalnızca insülin önerir.' },
   },
   {
-    drug: 'Gliklazid MR', group: 'Oral',
+    drug: 'Gliklazid / Glipizid', group: 'Oral',
     eval: e => e >= 60 ? { status: 'ok', text: 'Kullanılabilir; hipoglisemi eğitimi.' }
       : e >= 30 ? { status: 'dikkat', text: 'Doz %50 azaltılır; hipoglisemi riski artar.' }
       : { status: 'hayir', text: 'Tercihen kullanılmaz; uzamış hipoglisemi riski.' },
@@ -64,6 +72,12 @@ const rows: Row[] = [
     eval: e => e >= 60 ? { status: 'ok', text: 'Kullanılabilir; hipoglisemi eğitimi.' }
       : e >= 30 ? { status: 'dikkat', text: '1 mg ile başla; gliklazid MR tercih edilir.' }
       : { status: 'hayir', text: 'Kullanılmaz.' },
+  },
+  {
+    drug: 'Glibenklamid', group: 'Oral',
+    eval: e => e >= 60 ? { status: 'ok', text: 'Kullanılabilir; uzamış hipoglisemi riski en yüksek SU, yaşlıda kaçınılır.' }
+      : e >= 30 ? { status: 'dikkat', text: 'Mümkünse kullanılmaz; gerekirse doz %50 azaltılır.' }
+      : { status: 'hayir', text: 'Kontrendike (eGFR < 30).' },
   },
   {
     drug: 'Pioglitazon', group: 'Oral',
@@ -78,6 +92,12 @@ const rows: Row[] = [
       : { status: 'hayir', text: 'TEMD: eGFR < 15’te yalnızca insülin.' },
   },
   {
+    drug: 'Nateglinid', group: 'Oral',
+    eval: e => e >= 30 ? { status: 'ok', text: 'Kullanılabilir.' }
+      : e >= 15 ? { status: 'dikkat', text: 'Doz tercihen %50 azaltılır.' }
+      : { status: 'hayir', text: 'Kontrendike (eGFR < 15).' },
+  },
+  {
     drug: 'Akarboz', group: 'Oral',
     eval: e => e >= 25 ? { status: 'ok', text: 'Kullanılabilir; GİS gaz şikâyeti.' } : { status: 'hayir', text: 'Kontrendike (eGFR < 25).' },
   },
@@ -85,7 +105,7 @@ const rows: Row[] = [
     drug: 'İnsülin', group: 'Enjektabl',
     eval: e => e >= 45 ? { status: 'ok', text: 'İhtiyaca göre doz.' }
       : e >= 30 ? { status: 'dikkat', text: 'Renal insülin yıkımı azalır; hipoglisemi riski artar, yakın izlem.' }
-      : { status: 'dikkat', text: 'Hipoglisemi riski nedeniyle doz azaltılır (çoğu zaman %25-50); yakın izlem.' },
+      : { status: 'dikkat', text: 'Hipoglisemi riski artar; TEMD’ye göre doz azaltılması gerekir. Yakın glukoz izlemi.' },
   },
   {
     drug: 'Finerenon (AKO ≥ 30 ise)', group: 'Böbrek koruma',

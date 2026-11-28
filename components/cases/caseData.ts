@@ -116,12 +116,12 @@ export const cases: CaseStudy[] = [
     question: 'En uygun başlangıç yaklaşımı hangisidir?',
     options: [
       'Metformin başlayıp 3 ay sonra HbA1c ile değerlendirmek',
-      'Bazal insülin (~0,2 Ü/kg/gün) + metformin; LADA ayırıcı tanısı için Anti-GAD ve C-peptid istemek',
+      'İnsülin (tercihen bazal-bolus) + metformin; LADA ayırıcı tanısı için Anti-GAD ve C-peptid istemek',
       'DPP-4 inhibitörü + sülfonilüre',
       'Acil serviste DKA protokolü ile İV insülin',
     ],
     correctAnswer: 1,
-    explanation: 'Katabolik bulgular ve ketozis varlığında glukoz toksisitesini kırmak için bazal insülin başlanır; asidoz olmadığından DKA protokolü gerekmez. Anti-GAD negatif ve C-peptid yüksek çıkarsa 8-12 hafta sonra insülin azaltılıp GLP-1 RA / SGLT2-İ rejimine geçilebilir.',
+    explanation: 'Katabolik bulgular ve ketozis varlığında glukoz toksisitesini kırmak için insülin başlanır (TEMD: tercihen bazal-bolus, mümkünse metforminle); asidoz olmadığından DKA protokolü gerekmez. Anti-GAD negatif ve C-peptid yeterliyse glukoz toksisitesi kırıldıktan sonra tedavi gözden geçirilir; insülin azaltılıp GLP-1 RA / SGLT2-İ rejimine geçilebilir.',
     link: L.tedavi,
   },
   {
@@ -223,7 +223,7 @@ export const cases: CaseStudy[] = [
     question: 'Hem glisemiyi düzeltip hem kilo kaybı sağlayacak en uygun ek tedavi hangisidir?',
     options: ['İnsülin', 'Sülfonilüre', 'GLP-1 RA veya tirzepatid', 'Pioglitazon'],
     correctAnswer: 2,
-    explanation: 'GLP-1 RA (semaglutid ile %10-15) ve dual GIP/GLP-1 agonisti tirzepatid (%15-20+) en güçlü kilo kaybını sağlar. İnsülin, sülfonilüre ve pioglitazon kilo artışı yapar. ≥ %15 kilo kaybı remisyon sağlayabilir.',
+    explanation: 'Tip 2 diyabette en güçlü kilo kaybını GLP-1 RA (semaglutid 1-2 mg ile ~%5-8) ve dual GIP/GLP-1 agonisti tirzepatid (~%10-15) sağlar. İnsülin, sülfonilüre ve pioglitazon kilo artışı yapar. ≥ %15 kilo kaybı remisyon sağlayabilir.',
     link: L.tedavi,
   },
   {

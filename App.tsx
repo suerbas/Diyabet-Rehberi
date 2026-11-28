@@ -1,17 +1,24 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { HashRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Navigation from './components/Navigation';
 import Hero from './components/Hero';
-import DiagnosisSection from './components/DiagnosisSection';
-import Lifestyle from './components/Lifestyle';
-import Treatment from './components/Treatment';
-import Complications from './components/Complications';
-import SpecialGroups from './components/SpecialGroups';
-import CaseStudies from './components/CaseStudies';
 import Footer from './components/Footer';
 import BackToTop from './components/BackToTop';
 import Ticker from './components/Ticker';
+import NotFound from './components/NotFound';
 import { SearchLanding } from './components/search/SiteSearch';
+
+// Each section loads on first visit, so the home page does not download every page's code
+const DiagnosisSection = lazy(() => import('./components/DiagnosisSection'));
+const Lifestyle = lazy(() => import('./components/Lifestyle'));
+const Treatment = lazy(() => import('./components/Treatment'));
+const Complications = lazy(() => import('./components/Complications'));
+const SpecialGroups = lazy(() => import('./components/SpecialGroups'));
+const CaseStudies = lazy(() => import('./components/CaseStudies'));
+
+const PageLoading: React.FC = () => (
+  <div className="max-w-5xl mx-auto px-4 py-24 font-mono text-sm text-slate-700" role="status">Yükleniyor…</div>
+);
 
 // Helper to scroll to top on route change
 const ScrollToTop = () => {
@@ -64,6 +71,7 @@ const App: React.FC = () => {
         <Navigation />
         <main className="flex-grow pt-[66px]">
           <Ticker />
+          <Suspense fallback={<PageLoading />}>
           <Routes>
             <Route path="/" element={<Hero />} />
             <Route path="/risk-tani" element={
@@ -96,7 +104,9 @@ const App: React.FC = () => {
                 <CaseStudies />
               </div>
             } />
+            <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </main>
         <Footer />
       </div>

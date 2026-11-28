@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Syringe, Plane, HeartPulse, Calculator } from 'lucide-react';
-import { SectionTitle, DataTable, Card, Bullets, NumField, parseNum } from '../shared/ui';
+import { SectionTitle, DataTable, Card, Bullets, NumField, parseNum, R } from '../shared/ui';
 
 const steroids = [
   { id: 'pred', label: 'Prednizolon', factor: 1 },
@@ -17,8 +17,8 @@ const NphCalc: React.FC = () => {
   const [dose, setDose] = useState('');
   const [kg, setKg] = useState('');
   const s = steroids.find(x => x.id === type)!;
-  const d = parseNum(dose);
-  const w = parseNum(kg);
+  const d = parseNum(dose, R.steroid);
+  const w = parseNum(kg, R.weight);
   const eq = d !== null && d > 0 ? d * s.factor : null;
   const perKg = eq !== null ? Math.min(0.4, Math.max(0.1, (eq / 10) * 0.1)) : null;
   const units = perKg !== null && w !== null && w > 0 ? Math.round(perKg * w) : null;
@@ -34,8 +34,8 @@ const NphCalc: React.FC = () => {
         ))}
       </div>
       <div className="grid sm:grid-cols-2 gap-4">
-        <NumField label={`${s.label} günlük dozu`} value={dose} onChange={setDose} placeholder="örn. 40" suffix="mg" />
-        <NumField label="Vücut ağırlığı" value={kg} onChange={setKg} placeholder="örn. 80" suffix="kg" />
+        <NumField label={`${s.label} günlük dozu`} value={dose} range={R.steroid} onChange={setDose} placeholder="örn. 40" suffix="mg" />
+        <NumField label="Vücut ağırlığı" value={kg} range={R.weight} onChange={setKg} placeholder="örn. 80" suffix="kg" />
       </div>
       <div className="mt-5" aria-live="polite">
         {type === 'dex' ? (

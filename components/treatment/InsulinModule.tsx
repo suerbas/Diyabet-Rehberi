@@ -1,24 +1,8 @@
 import React, { useState } from 'react';
+import { NumField as Field, parseNum, R } from '../shared/ui';
 import { Calculator, AlertTriangle, ArrowRight, ChevronDown, ChevronUp, Ruler, Timer, Layers, Thermometer } from 'lucide-react';
 
-const num = (s: string): number | null => {
-  if (s.trim() === '') return null;
-  const n = parseFloat(s.replace(',', '.'));
-  return isNaN(n) ? null : n;
-};
-
 const fmt = (n: number, d = 0) => n.toLocaleString('tr-TR', { maximumFractionDigits: d, minimumFractionDigits: 0 });
-
-const Field: React.FC<{ label: string; value: string; onChange: (v: string) => void; placeholder?: string; suffix?: string }> = ({ label, value, onChange, placeholder, suffix }) => (
-  <label className="block">
-    <span className="text-sm font-semibold text-slate-800">{label}</span>
-    <div className="mt-1 flex items-center rounded-lg border border-slate-300 focus-within:ring-2 focus-within:ring-primary bg-white">
-      <input type="text" inputMode="decimal" value={value} placeholder={placeholder} onChange={e => onChange(e.target.value)}
-        className="w-full px-3 py-2 text-sm rounded-lg focus:outline-none" />
-      {suffix && <span className="px-3 text-xs text-slate-500 whitespace-nowrap">{suffix}</span>}
-    </div>
-  </label>
-);
 
 const steps = [
   { n: 1, title: 'Başlangıç', text: 'HbA1c ≥ %9 veya APG ≥ 250-300 mg/dL ya da katabolik tablo: 10 Ü veya 0,1-0,2 Ü/kg bazal insülin (akşam veya yatarken). Metformin sürdürülür.' },
@@ -34,9 +18,9 @@ const BasalCalculator: React.FC = () => {
   const [hypo, setHypo] = useState(false);
   const [bedtimeDrop, setBedtimeDrop] = useState(false);
 
-  const w = num(weight);
-  const d = num(dose);
-  const a = num(apg);
+  const w = parseNum(weight, R.weight);
+  const d = parseNum(dose, R.insulinDose);
+  const a = parseNum(apg, R.glucose);
 
   let start: string | null = null;
   if (w && (d === null || d === 0)) {
@@ -46,9 +30,12 @@ const BasalCalculator: React.FC = () => {
   let advice: { title: string; detail: string; tone: string } | null = null;
   if (d !== null && d > 0 && (a !== null || hypo)) {
     if (hypo || (a !== null && a < 80)) {
-      const lo = Math.max(2, Math.round(d * 0.1));
-      const hi = Math.max(4, Math.round(d * 0.2));
-      advice = { title: `Azalt: ${fmt(lo)}-${fmt(hi)} Ü (%10-20) → yeni doz ${fmt(d - hi)}-${fmt(d - lo)} Ü`, detail: 'Tek bir hipoglisemide bile (< 70 mg/dL) neden araştırılır: öğün atlama, egzersiz, alkol, böbrek fonksiyonu, enjeksiyon yeri.', tone: 'border-rose-200 bg-rose-50 text-rose-900' };
+      // %10-20, rounded to whole units; at least 1 Ü and never down to zero
+      const lo = Math.min(Math.max(1, Math.round(d * 0.1)), Math.max(0, d - 1));
+      const hi = Math.min(Math.max(lo, Math.round(d * 0.2)), Math.max(0, d - 1));
+      const range = lo === hi ? `${fmt(lo)} Ü` : `${fmt(lo)}-${fmt(hi)} Ü`;
+      const next = lo === hi ? `${fmt(d - lo)} Ü` : `${fmt(d - hi)}-${fmt(d - lo)} Ü`;
+      advice = { title: lo > 0 ? `Azalt: ${range} (%10-20) → yeni doz ${next}` : 'Dozu azaltın veya kesin; hekimle değerlendirin', detail: 'Tek bir hipoglisemide bile (< 70 mg/dL) neden araştırılır: öğün atlama, egzersiz, alkol, böbrek fonksiyonu, enjeksiyon yeri.', tone: 'border-rose-200 bg-rose-50 text-rose-900' };
     } else if (a !== null && a > 180) {
       advice = { title: `+4 Ü artır → yeni doz ${fmt(d + 4)} Ü`, detail: 'Gece hipoglisemisi olmadığından emin olun.', tone: 'border-amber-200 bg-amber-50 text-amber-900' };
     } else if (a !== null && a >= 130) {
@@ -75,9 +62,9 @@ const BasalCalculator: React.FC = () => {
       <h4 className="font-bold text-lg text-slate-900 flex items-center gap-2 mb-1"><Calculator size={20} className="text-primary" /> Bazal insülin titrasyon hesaplayıcı</h4>
       <p className="text-sm text-slate-500 mb-5">Ardışık 3 günün açlık glukoz ortalamasını girin. Henüz insülin yoksa mevcut dozu boş bırakın.</p>
       <div className="grid sm:grid-cols-3 gap-4">
-        <Field label="Vücut ağırlığı" value={weight} onChange={setWeight} placeholder="örn. 82" suffix="kg" />
-        <Field label="Mevcut bazal doz" value={dose} onChange={setDose} placeholder="örn. 18" suffix="Ü/gün" />
-        <Field label="3 günlük APG ort." value={apg} onChange={setApg} placeholder="örn. 165" suffix="mg/dL" />
+        <Field label="Vücut ağırlığı" value={weight} range={R.weight} onChange={setWeight} placeholder="örn. 82" suffix="kg" />
+        <Field label="Mevcut bazal doz" value={dose} range={R.insulinDose} onChange={setDose} placeholder="örn. 18" suffix="Ü/gün" />
+        <Field label="3 günlük APG ort." value={apg} range={R.glucose} onChange={setApg} placeholder="örn. 165" suffix="mg/dL" />
       </div>
       <div className="mt-4 flex flex-col sm:flex-row gap-3">
         <label className="flex items-center gap-2 text-sm text-slate-700">
@@ -122,12 +109,12 @@ const BolusCalculator: React.FC = () => {
   const [carbs, setCarbs] = useState('');
   const [analog, setAnalog] = useState(true);
 
-  const t = num(tdd);
+  const t = parseNum(tdd, R.insulinDose);
   const icr = t ? 500 / t : null;
   const isf = t ? (analog ? 1800 : 1500) / t : null;
-  const cur = num(current);
-  const tgt = num(target);
-  const kh = num(carbs);
+  const cur = parseNum(current, R.glucose);
+  const tgt = parseNum(target, R.glucose);
+  const kh = parseNum(carbs, R.carbs);
   const correction = isf && cur !== null && tgt !== null ? Math.max(0, (cur - tgt) / isf) : null;
   const meal = icr && kh !== null ? kh / icr : null;
 
@@ -143,7 +130,7 @@ const BolusCalculator: React.FC = () => {
       {open && (
         <div className="px-6 pb-6 border-t border-slate-100 pt-5">
           <div className="grid sm:grid-cols-2 gap-4">
-            <Field label="Toplam günlük insülin (TİD)" value={tdd} onChange={setTdd} placeholder="örn. 50" suffix="Ü/gün" />
+            <Field label="Toplam günlük insülin (TİD)" value={tdd} range={R.insulinDose} onChange={setTdd} placeholder="örn. 50" suffix="Ü/gün" />
             <div>
               <span className="text-sm font-semibold text-slate-800">Hızlı insülin tipi</span>
               <div className="mt-1 flex rounded-lg border border-slate-300 overflow-hidden text-sm">
@@ -159,9 +146,9 @@ const BolusCalculator: React.FC = () => {
             </div>
           )}
           <div className="mt-4 grid sm:grid-cols-3 gap-4">
-            <Field label="Öğündeki KH" value={carbs} onChange={setCarbs} placeholder="örn. 60" suffix="g" />
-            <Field label="Mevcut glukoz" value={current} onChange={setCurrent} placeholder="örn. 210" suffix="mg/dL" />
-            <Field label="Hedef glukoz" value={target} onChange={setTarget} suffix="mg/dL" />
+            <Field label="Öğündeki KH" value={carbs} range={R.carbs} onChange={setCarbs} placeholder="örn. 60" suffix="g" />
+            <Field label="Mevcut glukoz" value={current} range={R.glucose} onChange={setCurrent} placeholder="örn. 210" suffix="mg/dL" />
+            <Field label="Hedef glukoz" value={target} range={R.glucose} onChange={setTarget} suffix="mg/dL" />
           </div>
           {(meal !== null || correction !== null) && (
             <div className="mt-4 bg-slate-900 text-white rounded-xl p-4 text-sm space-y-1">

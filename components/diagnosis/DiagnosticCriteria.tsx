@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Stethoscope, FlaskConical, AlertTriangle, Check, RotateCcw } from 'lucide-react';
-import { SectionTitle, DataTable, Card, Bullets, NumField, parseNum } from '../shared/ui';
+import { SectionTitle, DataTable, Card, Bullets, NumField, parseNum, R } from '../shared/ui';
 
 type Verdict = { title: string; detail: string[]; tone: string };
 
@@ -96,7 +96,7 @@ const Interpreter: React.FC = () => {
   const [unreliable, setUnreliable] = useState(false);
 
   const verdict = interpret({
-    apg: parseNum(apg), ogtt1: parseNum(o1), ogtt2: parseNum(o2), a1c: parseNum(a1c), rpg: parseNum(rpg),
+    apg: parseNum(apg, R.glucose), ogtt1: parseNum(o1, R.glucose), ogtt2: parseNum(o2, R.glucose), a1c: parseNum(a1c, R.a1c), rpg: parseNum(rpg, R.glucose),
     symptoms, a1cUnreliable: unreliable,
   });
   const reset = () => { setApg(''); setO1(''); setO2(''); setA1c(''); setRpg(''); setSymptoms(false); setUnreliable(false); };
@@ -111,11 +111,11 @@ const Interpreter: React.FC = () => {
         <button onClick={reset} className="text-xs text-slate-500 flex items-center gap-1 shrink-0"><RotateCcw size={14} /> Temizle</button>
       </div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <NumField label="APG" value={apg} onChange={setApg} placeholder="örn. 112" suffix="mg/dL" />
-        <NumField label="OGTT 1. saat" value={o1} onChange={setO1} placeholder="örn. 190" suffix="mg/dL" />
-        <NumField label="OGTT 2. saat" value={o2} onChange={setO2} placeholder="örn. 150" suffix="mg/dL" />
-        <NumField label="HbA1c" value={a1c} onChange={setA1c} placeholder="örn. 6,1" suffix="%" />
-        <NumField label="Rastgele PG" value={rpg} onChange={setRpg} placeholder="örn. 230" suffix="mg/dL" />
+        <NumField label="APG" value={apg} range={R.glucose} onChange={setApg} placeholder="örn. 112" suffix="mg/dL" />
+        <NumField label="OGTT 1. saat" value={o1} range={R.glucose} onChange={setO1} placeholder="örn. 190" suffix="mg/dL" />
+        <NumField label="OGTT 2. saat" value={o2} range={R.glucose} onChange={setO2} placeholder="örn. 150" suffix="mg/dL" />
+        <NumField label="HbA1c" value={a1c} range={R.a1c} onChange={setA1c} placeholder="örn. 6,1" suffix="%" />
+        <NumField label="Rastgele PG" value={rpg} range={R.glucose} onChange={setRpg} placeholder="örn. 230" suffix="mg/dL" />
       </div>
       <div className="grid sm:grid-cols-2 gap-3 mt-4">
         <Toggle on={symptoms} onClick={() => setSymptoms(s => !s)} label="Klasik hiperglisemi semptomları var" hint="Poliüri, polidipsi, açıklanamayan kilo kaybı" />

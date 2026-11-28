@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { parseNum, numError, R } from '../shared/ui';
 import { HeartPulse, Heart, Droplets, FlaskConical, Scale, ShieldAlert, Wallet, Syringe, Check, Ban, ThumbsUp, Star, AlertTriangle } from 'lucide-react';
 
 type Level = 'oncelikli' | 'uygun' | 'kacin';
@@ -192,8 +193,8 @@ const TherapySelector: React.FC = () => {
     });
   };
 
-  const hba1c = hba1cText.trim() === '' ? null : parseFloat(hba1cText.replace(',', '.'));
-  const validHba1c = hba1c !== null && !isNaN(hba1c) ? hba1c : null;
+  const validHba1c = parseNum(hba1cText, R.a1c);
+  const hba1cError = numError(hba1cText, R.a1c, "%");
 
   const { merged, notes } = useMemo(() => {
     const { rules, notes } = buildRules(selected, validHba1c, katabolik);
@@ -262,7 +263,8 @@ const TherapySelector: React.FC = () => {
 
           {/* Two equal halves, each lining up with two columns of the grid above */}
           <div className="mt-4 pt-4 border-t-2 border-black grid lg:grid-cols-2 gap-2">
-            <label className="flex items-center justify-between gap-4 p-3 rounded-xl border border-slate-200 cursor-text">
+            <div>
+            <label className={`flex items-center justify-between gap-4 p-3 rounded-xl border cursor-text ${hba1cError ? 'border-rose-500' : 'border-slate-200'}`}>
               <span className="font-sans">
                 <span className="block font-semibold text-sm text-slate-800">Güncel HbA1c (%)</span>
                 <span className="block text-xs text-slate-500">≥ %9 ise insülin değerlendirilir; genel hedef &lt; %7,0</span>
@@ -273,9 +275,12 @@ const TherapySelector: React.FC = () => {
                 placeholder="örn. 8,4"
                 value={hba1cText}
                 onChange={e => setHba1cText(e.target.value)}
-                className="w-28 shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-sm text-right focus:outline-none"
+                aria-invalid={hba1cError ? true : undefined}
+                className={`w-28 shrink-0 rounded-lg border px-3 py-2 text-sm text-right focus:outline-none ${hba1cError ? 'border-rose-500' : 'border-slate-300'}`}
               />
             </label>
+            {hba1cError && <p className="text-xs text-rose-700 mt-1" role="alert">HbA1c: {hba1cError}</p>}
+            </div>
             <button
               onClick={() => setKatabolik(k => !k)}
               aria-pressed={katabolik}

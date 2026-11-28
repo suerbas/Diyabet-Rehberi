@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { HeartPulse, Gauge, Pill, Check } from 'lucide-react';
-import { SectionTitle, DataTable, Card, Bullets, NumField, parseNum } from '../shared/ui';
+import { SectionTitle, DataTable, Card, Bullets, NumField, parseNum, R } from '../shared/ui';
 
 type Risk = 'cokYuksek' | 'yuksek' | 'orta';
 
@@ -30,7 +30,7 @@ const LdlTargetTool: React.FC = () => {
 
   const risk: Risk = veryHighCriteria.some(c => sel.has(c.id)) ? 'cokYuksek' : highCriteria.some(c => sel.has(c.id)) ? 'yuksek' : 'orta';
   const info = riskInfo[risk];
-  const ldl = parseNum(ldlText);
+  const ldl = parseNum(ldlText, R.ldl);
 
   let needed: string | null = null;
   if (ldl !== null && ldl > 0) {
@@ -74,7 +74,7 @@ const LdlTargetTool: React.FC = () => {
           </div>
         </div>
         <div className="mt-4">
-          <NumField label="Mevcut LDL-K (isteğe bağlı)" value={ldlText} onChange={setLdlText} placeholder="örn. 130" suffix="mg/dL" />
+          <NumField label="Mevcut LDL-K (isteğe bağlı)" value={ldlText} range={R.ldl} onChange={setLdlText} placeholder="örn. 130" suffix="mg/dL" />
           {needed && <p className="mt-3 text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-lg p-3" aria-live="polite">{needed}</p>}
         </div>
       </div>

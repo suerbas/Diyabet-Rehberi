@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Scale, Pill, Scissors, Target } from 'lucide-react';
-import { SectionTitle, DataTable, Card, Bullets, NumField, parseNum } from '../shared/ui';
+import { SectionTitle, DataTable, Card, Bullets, NumField, parseNum, R } from '../shared/ui';
 
 const fmt = (n: number, d = 1) => n.toFixed(d).replace('.', ',');
 
@@ -30,8 +30,8 @@ const goals = [
 const WeightCalc: React.FC = () => {
   const [kg, setKg] = useState('');
   const [cm, setCm] = useState('');
-  const w = parseNum(kg);
-  const h = parseNum(cm);
+  const w = parseNum(kg, R.weight);
+  const h = parseNum(cm, R.height);
   const bmi = w !== null && h !== null && w > 0 && h > 50 ? w / ((h / 100) ** 2) : null;
   const cls = bmi !== null ? bmiClass(bmi) : null;
   const surg = bmi !== null ? surgeryNote(bmi) : null;
@@ -41,8 +41,8 @@ const WeightCalc: React.FC = () => {
       <h4 className="font-bold text-lg text-slate-900 flex items-center gap-2"><Target size={20} className="text-primary" /> BKİ ve kilo kaybı hedefleri</h4>
       <p className="text-sm text-slate-500 mt-1 mb-4">Hastaya kilogram olarak somut hedef verin.</p>
       <div className="grid sm:grid-cols-3 gap-4 items-end">
-        <NumField label="Ağırlık" value={kg} onChange={setKg} placeholder="örn. 96" suffix="kg" />
-        <NumField label="Boy" value={cm} onChange={setCm} placeholder="örn. 170" suffix="cm" />
+        <NumField label="Ağırlık" value={kg} range={R.weight} onChange={setKg} placeholder="örn. 96" suffix="kg" />
+        <NumField label="Boy" value={cm} range={R.height} onChange={setCm} placeholder="örn. 170" suffix="cm" />
         <div className="border border-slate-200 rounded-xl p-3 text-center" aria-live="polite">
           <div className="text-xs text-slate-500">BKİ</div>
           <div className="text-2xl font-bold text-slate-900">{bmi !== null ? fmt(bmi) : '—'}</div>

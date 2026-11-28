@@ -1,22 +1,22 @@
 import React, { useState } from 'react';
 import { Moon, AlertOctagon, Calculator } from 'lucide-react';
-import { SectionTitle, DataTable, Card, Bullets, NumField, parseNum } from '../shared/ui';
+import { SectionTitle, DataTable, Card, Bullets, NumField, parseNum, R } from '../shared/ui';
 
 const round = (n: number) => Math.round(n);
 
 const InsulinCalc: React.FC = () => {
   const [basal, setBasal] = useState('');
   const [sahur, setSahur] = useState('');
-  const b = parseNum(basal);
-  const s = parseNum(sahur);
+  const b = parseNum(basal, R.insulinDose);
+  const s = parseNum(sahur, R.insulinDose);
 
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
       <h4 className="font-bold text-lg text-slate-900 flex items-center gap-2"><Calculator size={20} className="text-primary" /> Ramazan insülin doz ayarı</h4>
       <p className="text-sm text-slate-500 mt-1 mb-4">Ramazan öncesi kullanılan dozları girin.</p>
       <div className="grid sm:grid-cols-2 gap-4">
-        <NumField label="Günlük bazal insülin" value={basal} onChange={setBasal} placeholder="örn. 30" suffix="Ü" />
-        <NumField label="Sahura denk gelen hızlı analog dozu" value={sahur} onChange={setSahur} placeholder="örn. 8" suffix="Ü" />
+        <NumField label="Günlük bazal insülin" value={basal} range={R.insulinDose} onChange={setBasal} placeholder="örn. 30" suffix="Ü" />
+        <NumField label="Sahura denk gelen hızlı analog dozu" value={sahur} range={R.insulinDose} onChange={setSahur} placeholder="örn. 8" suffix="Ü" />
       </div>
       <div className="grid sm:grid-cols-2 gap-3 mt-5" aria-live="polite">
         <div className="border border-violet-200 bg-violet-50 rounded-xl p-4">

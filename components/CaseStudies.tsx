@@ -319,7 +319,7 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <div className="container mx-auto px-4">
       <div className="max-w-3xl mx-auto">
         <PageHeader no="06" title="Vaka Testleri" icon={<BookOpen size={20} />}>
-          Birinci basamakta sık karşılaşılan klinik senaryolarla bilginizi sınayın. Her açıklama ilgili rehber bölümüne bağlanır.
+          Birinci basamakta sık görülen 26 vakayla kendinizi sınayın. Her açıklama, ilgili rehber bölümüne bağlantı verir.
         </PageHeader>
       </div>
       <div className="max-w-3xl mx-auto">{children}</div>

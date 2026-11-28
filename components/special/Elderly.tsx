@@ -98,7 +98,7 @@ const Elderly: React.FC = () => (
     <div className="grid sm:grid-cols-3 gap-3">
       <Card title="Yıllık geriatrik değerlendirme">Polifarmasi, düşme riski, sarkopeni, üriner inkontinans ve malnütrisyon.</Card>
       <Card title="Bilişsel tarama">≥ 65 yaşta yılda bir bellek ve yürütücü işlev taraması; bozukluk varsa rejim sadeleştirilir.</Card>
-      <Card title="Beslenme">Bakımevi sakinlerinde aşırı kısıtlayıcı diyabet diyeti uygulanmaz; malnütrisyon riski hiperglisemiden önemlidir.</Card>
+      <Card title="Beslenme">Bakımevi sakinlerinde aşırı kısıtlayıcı diyabet diyeti uygulanmaz; malnütrisyon riski hiperglisemiden daha önemlidir.</Card>
     </div>
   </div>
 );

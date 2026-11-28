@@ -39,7 +39,7 @@ function interpret(v: {
   }
   if (hits.length === 1) {
     return {
-      title: 'Diyabet ile uyumlu — doğrulama gerekli',
+      title: 'Diyabet ile uyumlu: doğrulama gerekli',
       detail: [
         `${hits[0]}. Semptom yoksa tanı, ayrı bir günde aynı testin tekrarı (veya aynı örnekte ikinci bir test) ile doğrulanmalıdır.`,
         ...(ogtt1 !== null && ogtt1 >= 209 ? ['TEMD 2026, 1. saat ölçütünü IDF 2024 görüşü olarak aktarır; ülkemizde net öneri için çok merkezli çalışmalara ihtiyaç olduğunu belirtir (D). Doğrulamayı APG, 2. saat PG veya HbA1c ile yapın.'] : []),

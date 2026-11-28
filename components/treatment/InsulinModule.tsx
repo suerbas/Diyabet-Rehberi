@@ -51,7 +51,7 @@ const BasalCalculator: React.FC = () => {
   // Do not suggest further basal increases once over-basalization is suspected
   if (overBasal && advice && a !== null && a >= 130 && !hypo) {
     advice = {
-      title: 'Bazalı artırma — prandiyal kontrole geç',
+      title: 'Bazalı artırma: prandiyal kontrole geç',
       detail: `APG ${fmt(a)} mg/dL hedefin üstünde, ancak bazal doz sınırda. Dozu koruyup GLP-1 RA, SGLT2-İ veya en büyük öğüne 4 Ü hızlı analog ekleyin.`,
       tone: 'border-orange-200 bg-orange-50 text-orange-900',
     };

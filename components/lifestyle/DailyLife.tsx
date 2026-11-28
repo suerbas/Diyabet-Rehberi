@@ -30,7 +30,7 @@ const DailyLife: React.FC = () => (
     </div>
 
     <div>
-      <SectionTitle icon={<Car size={20} />} sub="İnsülin veya sülfonilüre kullanan hastalara mutlaka anlatılmalı.">Araç kullanma güvenliği</SectionTitle>
+      <SectionTitle icon={<Car size={20} />} sub="İnsülin veya sülfonilüre kullanan her hastaya anlatılır.">Araç kullanma güvenliği</SectionTitle>
       <div className="grid md:grid-cols-3 gap-4">
         <Card title="Yola çıkmadan önce" tone="amber">Glukoz ölçülür. <strong>PG &lt; 90 mg/dL</strong> ise 15-20 g karbonhidrat alınmadan yola çıkılmaz.</Card>
         <Card title="Sürüş sırasında hipoglisemi" tone="amber">Araç güvenli yere çekilir, kontak kapatılır, 15 g glukoz alınır. PG &gt; 90 olduktan <strong>45 dakika sonra</strong> sürüşe devam edilir.</Card>
@@ -40,7 +40,7 @@ const DailyLife: React.FC = () => (
     </div>
 
     <div>
-      <SectionTitle icon={<GraduationCap size={20} />} sub="Yapılandırılmış diyabet öz-yönetim eğitimi (DSMES) dört kritik zamanda verilir.">Diyabet eğitimi</SectionTitle>
+      <SectionTitle icon={<GraduationCap size={20} />} sub="Yapılandırılmış diyabet öz-yönetim eğitimi (DSMES) dört dönemde verilir.">Diyabet eğitimi</SectionTitle>
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {[
           ['1. Tanı anı', 'Temel bilgi, glukoz izlemi ve acil durum farkındalığı.'],

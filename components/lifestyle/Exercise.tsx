@@ -8,7 +8,7 @@ type Advice = { title: string; text: string[]; tone: string };
 function exerciseAdvice(pg: number | null, hypoRisk: boolean, ketone: Ketone): Advice | null {
   if (pg === null) return null;
   if (pg < 70) {
-    return { title: 'Egzersize başlanmaz — hipoglisemi', text: ['15 g hızlı etkili karbonhidrat alınır, 15 dakika sonra tekrar ölçülür (15-15 kuralı).', 'Glukoz normale döndükten ve bir ara öğün alındıktan sonra egzersiz planlanır.'], tone: 'border-rose-300 bg-rose-50 text-rose-900' };
+    return { title: 'Egzersize başlanmaz: hipoglisemi', text: ['15 g hızlı etkili karbonhidrat alınır, 15 dakika sonra tekrar ölçülür (15-15 kuralı).', 'Glukoz normale döndükten ve bir ara öğün alındıktan sonra egzersiz planlanır.'], tone: 'border-rose-300 bg-rose-50 text-rose-900' };
   }
   if (pg < 100 && hypoRisk) {
     return { title: 'Önce karbonhidrat al', text: ['Başlamadan 15-30 g hızlı etkili karbonhidrat alınır.', 'Planlı egzersizde öncesindeki bolus veya bazal doz azaltılabilir.', 'Geç hipoglisemi riski: yatmadan önce ara öğün ve glukoz ölçümü.'], tone: 'border-amber-300 bg-amber-50 text-amber-900' };

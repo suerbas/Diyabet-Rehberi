@@ -24,7 +24,7 @@ const DiagnosisSection: React.FC = () => {
     <section id="risk" className="pt-10 md:pt-12 pb-16">
       <div className="container mx-auto px-4">
         <PageHeader no="01" title="Tanı Kriterleri ve Risk Taraması">
-          Türkiye’de erişkin diyabet prevalansı %13,7 (TURDEP-II) ve diyabetlilerin yaklaşık %45’i hastalığının farkında değil. Asemptomatik bireylerin düzenli taranması esastır.
+          Türkiye’de erişkinlerin %13,7’si diyabetli (TURDEP-II) ve bunların yaklaşık %45’i hastalığını bilmiyor. Bu yüzden belirti beklemeden tarama yapılır.
         </PageHeader>
 
         <TabBar tabs={tabs} active={active} onSelect={setActive} anchorId="diagnosis-tabs" label="Tanı ve risk bölümleri" />

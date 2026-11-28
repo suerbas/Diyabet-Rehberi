@@ -26,7 +26,7 @@ const Treatment: React.FC = () => {
     <section id="treatment" className="pt-10 md:pt-12 pb-16">
       <div className="container mx-auto px-4">
         <PageHeader no="03" title="Tedavi Algoritması ve İlaç Rehberi">
-          Metformin temel taştır; ASKVH, kalp yetersizliği, KBH ve MASLD varlığında kanıtlanmış organ koruyucu ajanlar HbA1c’den bağımsız olarak gecikmeden eklenir.
+          İlk ilaç çoğunlukla metformindir. ASKVH, kalp yetersizliği, KBH veya MASLD varsa organ koruyucu etkisi kanıtlanmış ilaçlar HbA1c’ye bakılmadan, beklemeden eklenir.
         </PageHeader>
 
         <TabBar tabs={tabs} active={active} onSelect={setActive} anchorId="treatment-tabs" label="Tedavi bölümleri" />

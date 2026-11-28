@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Check, X, ArrowLeft, ArrowRight, RefreshCw, Play, RotateCcw, Sparkles, ArrowUpRight, Home, Flag } from 'lucide-react';
+import { Check, X, ArrowLeft, ArrowRight, RefreshCw, Play, RotateCcw, Sparkles, ArrowUpRight, Home, Flag } from 'lucide-react';
 import { PageHeader } from './shared/ui';
 import { cases, CaseStudy, Topic, topicLabels } from './cases/caseData';
 
@@ -183,9 +183,9 @@ const CaseStudies: React.FC = () => {
 
         <div className="bg-black text-white border-[3px] border-black p-5 md:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="font-mono text-xs uppercase tracking-wider text-slate-400">Hazır</div>
+            <div className="font-mono text-xs uppercase tracking-wider text-[#d4d4d4]">Hazır</div>
             <div className="text-3xl md:text-4xl font-black leading-none mt-1">{quizSize} <span className="text-lg font-bold">soru</span></div>
-            <div className="font-mono text-xs text-slate-400 mt-1">{pool.length} vakalık havuzdan</div>
+            <div className="font-mono text-xs text-[#d4d4d4] mt-1">{pool.length} vakalık havuzdan</div>
           </div>
           <button onClick={() => start(pool, quizSize)} disabled={pool.length === 0}
             className="bg-primary px-7 py-4 font-bold text-lg flex items-center justify-center gap-2 shadow-sm disabled:opacity-40 border-[3px] border-white">
@@ -404,12 +404,10 @@ const CaseStudies: React.FC = () => {
 const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <section id="cases" className="pt-10 md:pt-12 pb-16">
     <div className="container mx-auto px-4">
-      <div className="max-w-5xl mx-auto">
-        <PageHeader no="06" title="Vaka Testleri" icon={<BookOpen size={20} />}>
-          Birinci basamakta sık görülen {cases.length} vakayla kendinizi sınayın. Her açıklama, rehberin ilgili sekmesine bağlantı verir.
-        </PageHeader>
-        <div className="max-w-4xl">{children}</div>
-      </div>
+      <PageHeader no="06" title="Vaka Testleri">
+        Birinci basamakta sık görülen {cases.length} vakayla kendinizi sınayın. Her açıklama, rehberin ilgili sekmesine bağlantı verir.
+      </PageHeader>
+      <div className="max-w-5xl mx-auto">{children}</div>
     </div>
   </section>
 );

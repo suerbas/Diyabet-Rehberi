@@ -8,7 +8,7 @@ const Footer: React.FC = () => {
         <div className="md:max-w-xl">
           <Logo />
           <p className="text-xs text-slate-700 mt-2">
-            Bu içerik T.C. Sağlık Bakanlığı, TEMD 2026 Kılavuzu, ADA Standartları ve IDF Diabetes Atlas verileri kaynak alınarak sağlık profesyonelleri ve hastalar için bilgilendirme amaçlı hazırlanmıştır. Tanı ve tedavi için mutlaka hekiminize başvurunuz.
+            Birinci basamak hekimleri için hazırlanmış bir karar destek kaynağıdır; klinik değerlendirmenin yerini tutmaz. Dayandığı kaynaklar: TEMD 2026 Diabetes Mellitus Kılavuzu, ADA Standartları, IDF Diyabet Atlası ve T.C. Sağlık Bakanlığı. Hastaysanız tanı ve tedavi kararlarını hekiminizle birlikte verin.
           </p>
         </div>
         <div className="flex flex-col gap-1 md:items-end">

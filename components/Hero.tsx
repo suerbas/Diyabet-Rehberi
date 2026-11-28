@@ -37,7 +37,7 @@ const Hero: React.FC = () => {
               </h1>
 
               <p className="text-lg text-slate-700 max-w-xl">
-                Birinci basamak hekimleri için tanı, tedavi, yaşam tarzı değişiklikleri ve komplikasyon yönetimi kılavuzu.
+                Birinci basamakta tip 2 diyabet: tanıdan insüline, komplikasyonlardan Ramazan’a kadar TEMD 2026’ya dayanan özetler ve hesaplayıcılar.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -52,7 +52,7 @@ const Hero: React.FC = () => {
                   <AlertCircle className="text-rose-600 shrink-0" />
                   <div>
                     <h3 className="text-slate-900 font-bold">Farkındalık düşük</h3>
-                    <p className="text-slate-600 text-sm">Diyabetlilerin yaklaşık %45’i hastalığının farkında değil; asemptomatik tarama esastır.</p>
+                    <p className="text-slate-600 text-sm">Diyabetlilerin yaklaşık %45’i hastalığını bilmiyor; belirti beklemeden tarama gerekir.</p>
                   </div>
                 </div>
               </div>
@@ -62,7 +62,7 @@ const Hero: React.FC = () => {
                   onClick={() => navigate('/risk-tani')}
                   className="bg-primary text-white px-7 py-4 rounded-xl font-semibold flex items-center gap-2 transition-colors shadow-sm"
                 >
-                  Risk Değerlendirmesi Yapın
+                  Riski değerlendirin
                   <ArrowRight size={20} />
                 </button>
                 <button

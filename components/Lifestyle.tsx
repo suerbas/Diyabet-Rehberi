@@ -24,7 +24,7 @@ const Lifestyle: React.FC = () => {
     <section id="lifestyle" className="pt-10 md:pt-12 pb-16">
       <div className="container mx-auto px-4">
         <PageHeader no="02" title="İlk Reçete: Yaşam Tarzı">
-          Beslenme, fiziksel aktivite ve kilo yönetimi her basamakta tedavinin temelidir; ilaç tedavisi bunların yerine geçmez.
+          Beslenme, fiziksel aktivite ve kilo yönetimi tedavinin her basamağında sürer; ilaç başlanması bunların yerini almaz.
         </PageHeader>
 
         <TabBar tabs={tabs} active={active} onSelect={setActive} anchorId="lifestyle-tabs" label="Yaşam tarzı bölümleri" />

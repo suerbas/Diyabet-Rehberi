@@ -1,20 +1,38 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Diyabet Rehberi – TEMD 2026
 
-# Run and deploy your AI Studio app
+Birinci basamak hekimleri için tip 2 diyabet rehberi: tanı, tarama, yaşam tarzı, tedavi, komplikasyonlar ve özel durumlar. Klinik bilgiler TEMD Diabetes Mellitus Kılavuzu 2026'ya dayanır.
 
-This contains everything you need to run your app locally.
+**Site:** https://diaguide.vercel.app
 
-View your app in AI Studio: https://ai.studio/apps/drive/1bHfnbec2pOBjugRTnzq6PuzuredCj-kR
+Hazırlayan: Dr. Suat ERBAŞ. Tasarım, içerik düzenlemesi ve yazılım ona aittir; izinsiz çoğaltılamaz.
 
-## Run Locally
+## İçerik
 
-**Prerequisites:**  Node.js
+- **Risk & Tanı:** tanı eşikleri ve sonuç yorumlayıcı, tarama, FINDRISK, prediyabet, ayırıcı tanı
+- **Yaşam Tarzı:** beslenme, egzersiz, kilo yönetimi (BKİ hesaplayıcı), günlük yaşam
+- **Tedavi:** komorbiditeye göre tedavi seçici, ilaç sınıfları, eGFR'ye göre doz, Türkiye'de ruhsatlı ilaç listesi (TİTCK), insülin hesaplayıcıları
+- **Komplikasyonlar:** tarama takvimi, akut komplikasyonlar, KV risk ve LDL hedefi, böbrek ve göz, ayak, FIB-4
+- **Özel Durumlar:** gebelik, yaşlı, Ramazan, hasta günü ve cerrahi, steroid, çocuk ve genç
+- **Vaka Testleri:** 26 klinik vaka
 
+Site hiçbir veri toplamaz; hesaplayıcılara girilen değerler tarayıcıdan çıkmaz.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Geliştirme
+
+React 19, Vite, TypeScript ve Tailwind CSS. Gereken: Node.js 20+.
+
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # dist/ klasörüne üretim derlemesi
+```
+
+`main` dalına gelen her değişiklik Vercel'de otomatik yayımlanır.
+
+### İlaç listesini güncellemek
+
+TİTCK "Ruhsatlı Beşeri Tıbbi Ürünler Listesi"nden ATC A10 grubu `scripts/titck_a10.py` ile `components/treatment/drugListBrands.ts` dosyasına aktarılır (Python 3 ve `openpyxl` gerekir). Dozlar ve böbrek notları elle yazılmıştır: `components/treatment/drugListMeta.ts`.
+
+### Güvenlik
+
+`vercel.json` sıkı bir içerik güvenlik politikası (CSP) gönderir: yalnızca sitenin kendi dosyaları ve Google Fonts yüklenebilir. Siteye dışarıdan yeni bir kaynak (yazı tipi, betik, görsel, API) eklenirse CSP'de de izin verilmelidir.

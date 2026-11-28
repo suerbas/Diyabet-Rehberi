@@ -28,7 +28,7 @@ const Complications: React.FC = () => {
     <section id="complications" className="pt-10 md:pt-12 pb-16">
       <div className="container mx-auto px-4">
         <PageHeader no="04" title="Komplikasyon Tarama ve Yönetimi">
-          Erken tarama ve çok yönlü risk kontrolü (glisemi, KB, lipid, böbrek, karaciğer) komplikasyonları önlemenin temelidir.
+          Komplikasyonlar çoğu zaman belirti vermeden başlar. Glisemi, kan basıncı ve lipidler birlikte kontrol edilir; böbrek, göz, ayak ve karaciğer düzenli taranır.
         </PageHeader>
 
         <TabBar tabs={tabs} active={active} onSelect={setActive} anchorId="complications-tabs" label="Komplikasyon bölümleri" />

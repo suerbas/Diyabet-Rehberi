@@ -41,7 +41,7 @@ function twoStep(g50: number | null, f: number | null, h1: number | null, h2: nu
   if (h2 !== null && h2 >= 155) hits.push(`2. saat ${h2} ≥ 155`);
   if (h3 !== null && h3 >= 140) hits.push(`3. saat ${h3} ≥ 140`);
   if (hits.length >= 2) return { title: 'Gestasyonel diyabet (Carpenter-Coustan)', detail: `${hits.join(' · ')}. En az iki değer eşik üstünde.`, tone: tones.amber };
-  if (hits.length === 1) return { title: 'Tek değer yüksek — GDM tanısı konmaz', detail: `${hits[0]}. Tanı için ≥ 2 değer gerekir; beslenme önerileri verilip glukoz izlemi düşünülebilir.`, tone: tones.sky };
+  if (hits.length === 1) return { title: 'Tek değer yüksek: GDM tanısı konmaz', detail: `${hits[0]}. Tanı için ≥ 2 değer gerekir; beslenme önerileri verilip glukoz izlemi düşünülebilir.`, tone: tones.sky };
   return { title: 'GDM yok', detail: '100 g OGTT değerlerinin hiçbiri eşik üstünde değil.', tone: tones.green };
 }
 

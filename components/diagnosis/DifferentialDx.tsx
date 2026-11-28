@@ -37,7 +37,7 @@ const DifferentialDx: React.FC = () => (
           <><strong>&gt; 0,6 nmol/L:</strong> korunmuş rezerv; Tip 2 veya MODY lehine</>,
         ]} />
       </Card>
-      <Card title="MODY şüphesi — genetik test kriterleri" tone="sky">
+      <Card title="MODY şüphesi: genetik test kriterleri" tone="sky">
         <p className="flex gap-2 mb-2"><Dna size={16} className="shrink-0 mt-0.5 text-sky-700" /><span>Aşağıdakiler birlikteyse genetik değerlendirme:</span></p>
         <Bullets items={[
           '25 yaşından önce tanı, ketoasidoz öyküsü yok',

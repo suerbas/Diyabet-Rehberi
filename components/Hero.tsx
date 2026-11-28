@@ -10,7 +10,7 @@ const sections = [
   { no: '03', path: '/tedavi', title: 'Tedavi', icon: <Pill size={22} />, text: 'Komorbiditeye göre ilaç seçimi, ilaç sınıfları, eGFR’ye göre doz, insülin.' },
   { no: '04', path: '/komplikasyonlar', title: 'Komplikasyonlar', icon: <HeartPulse size={22} />, text: 'Tarama takvimi, akut tablolar, KV risk, böbrek, göz, ayak, karaciğer.' },
   { no: '05', path: '/ozel-durumlar', title: 'Özel Durumlar', icon: <ShieldPlus size={22} />, text: 'Gebelik, yaşlı, Ramazan, hasta günü ve cerrahi, steroid, çocuk ve genç.' },
-  { no: '06', path: '/vaka-testleri', title: 'Vaka Testleri', icon: <BookOpen size={22} />, text: '26 klinik vaka; her açıklama ilgili rehber bölümüne bağlanır.' },
+  { no: '06', path: '/vaka-testleri', title: 'Vaka Testleri', icon: <BookOpen size={22} />, text: '41 klinik vaka; her açıklama rehberin ilgili sekmesine bağlanır.' },
 ];
 
 const Hero: React.FC = () => {

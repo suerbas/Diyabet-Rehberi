@@ -32,6 +32,10 @@ const L = {
   yasam: { path: '/yasam-tarzi', label: 'Yaşam Tarzı' },
 };
 
+/** Link to one tab of a section, e.g. Komplikasyonlar › Akut */
+const at = (base: { path: string; label: string }, tab: string, tabLabel: string) =>
+  ({ path: `${base.path}?sekme=${tab}`, label: `${base.label} › ${tabLabel}` });
+
 export const cases: CaseStudy[] = [
   // ---------- Tanı & Tarama ----------
   {
@@ -50,7 +54,7 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 2,
     explanation: 'IDF 2024 görüşüne göre 75 g OGTT 1. saat plazma glukozu ≥ 155 mg/dL ara hiperglisemi (yüksek risk), ≥ 209 mg/dL diyabettir; TEMD 2026 bu ölçütü Tablo 1.1’de aktarır, ancak ülkemizde net öneri için çok merkezli çalışma gerektiğini belirtir. Bu hastada APG ve 2. saat değeri prediyabet aralığında olsa da 1. saat 214 mg/dL’dir. Semptom yoksa tanı ayrı bir günde tekrar testle doğrulanır.',
-    link: L.tani,
+    link: at(L.tani, 'tani', 'Tanı Kriterleri'),
   },
   {
     id: 'tani-hba1c',
@@ -68,7 +72,7 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 1,
     explanation: 'İki ayrı ölçümde APG ≥ 126 mg/dL diyabet tanısı koydurur. Hemoglobinopatiler, hemolitik anemi, G6PD eksikliği, gebelik, hemodiyaliz, yakın zamanda transfüzyon veya EPO/demir tedavisinde HbA1c yanıltıcıdır; plazma glukozu kullanılır.',
-    link: L.tani,
+    link: at(L.tani, 'tani', 'Tanı Kriterleri'),
   },
   {
     id: 'tani-tarama',
@@ -85,7 +89,59 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 1,
     explanation: 'Risk faktörü olmasa bile 35 yaşından itibaren herkes 3 yılda bir APG ile taranır. BKİ ≥ 25 ve ek risk faktörü (birinci derece akraba, HT, dislipidemi, PKOS, sedanter yaşam) olanlarda tarama yıllıktır.',
-    link: L.tani,
+    link: at(L.tani, 'tarama', 'Tarama & FINDRISK'),
+  },
+
+  {
+    id: 'tani-prediyabet',
+    topic: 'tani',
+    title: 'Prediyabette metformin',
+    description: '46 yaşında kadın; ilk gebeliğinde gestasyonel diyabet geçirmiş, annesi tip 2 diyabetli. Kontrol için başvurdu, yakınması yok.',
+    findings: ['BKİ: 36 kg/m²', 'APG: 114 mg/dL', 'OGTT 2. saat: 168 mg/dL', 'HbA1c: %6,2'],
+    question: 'En uygun yaklaşım hangisidir?',
+    options: [
+      'Prediyabette ilaç verilmez; 3 yıl sonra tekrar tarama',
+      'Yoğun yaşam tarzı programı (6 ayda ≥ %7 kilo kaybı, haftada ≥ 150 dk egzersiz) ve buna ek olarak metformin',
+      'Diyabet tanısı konur; metformin ve SGLT2-İ başlanır',
+      'Yalnızca diyet önerilir; metformin ancak BKİ ≥ 40 ise düşünülür',
+    ],
+    correctAnswer: 1,
+    explanation: 'APG 100-125 (BAG) ve 2. saat 140-199 mg/dL (BGT) birlikte: kombine prediyabet; diyabet tanısı konmaz. TEMD, yaşam tarzı değişikliğine ek olarak metformini özellikle 60 yaş altı, BKİ ≥ 35, GDM öyküsü ve BAG + BGT birlikteliğinde önerir (A); bu hastada dördü de var. Metformin 2 × 500 mg ile başlanır, tolere edilirse 2 × 850 mg’a çıkılır; uzun kullanımda yılda bir B12 bakılır.',
+    link: at(L.tani, 'prediyabet', 'Prediyabet'),
+  },
+  {
+    id: 'tani-lada',
+    topic: 'tani',
+    title: 'Zayıf hastada hızla bozulan glisemi',
+    description: '39 yaşında erkek, 8 ay önce tip 2 diyabet tanısı almış; metformin 2000 mg ve gliklazid MR 60 mg kullanıyor. Son 2 ayda 4 kg kaybetmiş, ketozu yok. Ailede diyabet yok.',
+    findings: ['BKİ: 22 kg/m²', 'HbA1c: %9,6 (6 ay önce %7,4)', 'Anti-GAD: pozitif', 'C-peptid: 0,35 nmol/L'],
+    question: 'Ön tanı ve yaklaşım hangisidir?',
+    options: [
+      'Tip 2 DM, sekonder başarısızlık; gliklazid dozu artırılır',
+      'LADA; sülfonilüre kesilir, insülin başlanır',
+      'MODY; düşük doz sülfonilüreyle devam edilir',
+      'Tip 2 DM; GLP-1 RA eklenip 6 ay sonra yeniden değerlendirilir',
+    ],
+    correctAnswer: 1,
+    explanation: 'Genç, zayıf, ailede diyabet yok; oral tedaviye rağmen hızla bozulan glisemi ve kilo kaybı LADA’yı düşündürür. Anti-GAD pozitifliği ve ara düzey C-peptid (0,2-0,6 nmol/L) bunu destekler. LADA’da sülfonilüreden kaçınılır ve insülin gereksinimi erken gelir; insülin başlanır, C-peptid düştükçe bazal-bolus gerekir. MODY’de adacık antikorları negatiftir.',
+    link: at(L.tani, 'ayirici', 'Ayırıcı Tanı'),
+  },
+  {
+    id: 'tani-mody',
+    topic: 'tani',
+    title: 'Gençte hafif, değişmeyen açlık hiperglisemisi',
+    description: '24 yaşında kadın, gebelik planlıyor. 16 yaşından beri kontrollerde açlık glukozu hep hafif yüksek çıkmış ve yıllardır değişmemiş. Annesi ve anneannesi “hafif şeker” nedeniyle yalnızca diyetle izleniyor. Zayıf, yakınması yok.',
+    findings: ['BKİ: 21 kg/m²', 'APG: 112-118 mg/dL (yıllardır)', 'HbA1c: %6,3', 'OGTT: açlık 114 → 2. saat 152 mg/dL', 'Adacık otoantikorları: negatif'],
+    question: 'En olası tanı ve yaklaşım hangisidir?',
+    options: [
+      'Tip 2 DM; metformin başlanır',
+      'Evre 2 tip 1 DM; insülin başlanır',
+      'GCK-MODY düşünülür; genetik değerlendirmeye yönlendirilir, gebelik dışında genellikle ilaç gerekmez',
+      'Prediyabet; 1 yıl sonra tekrar OGTT',
+    ],
+    correctAnswer: 2,
+    explanation: 'Gençlikten beri süren hafif ve stabil açlık hiperglisemisi (APG 100-125), OGTT’de açlıktan 2. saate artışın < 54 mg/dL olması (burada 38), negatif otoantikorlar ve diyetle izlenen ailevi diyabet GCK-MODY’yi düşündürür. TEMD’ye göre MODY şüphesinde genetik tarama yapılabilir. GCK-MODY’de gebelik dışında ilaç gerekmez; gebelik planladığı için endokrinolojiyle birlikte izlenir.',
+    link: at(L.tani, 'ayirici', 'Ayırıcı Tanı'),
   },
 
   // ---------- Tedavi ----------
@@ -104,7 +160,7 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 1,
     explanation: 'HbA1c hedefin (< %7) üzerindeyse tanı anında beklemeden metformin ve yaşam tarzı değişikliği birlikte başlanır. Metformin akşam yemeğiyle 500 mg başlanıp haftalık 500 mg artırılarak 2000 mg/gün’e çıkılır.',
-    link: L.tedavi,
+    link: at(L.tedavi, 'secici', 'Tedavi Seçici'),
   },
   {
     id: 'ted-katabolik',
@@ -122,7 +178,7 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 1,
     explanation: 'Katabolik bulgular ve ketozis varlığında glukoz toksisitesini kırmak için insülin başlanır (TEMD: tercihen bazal-bolus, mümkünse metforminle); asidoz olmadığından DKA protokolü gerekmez. Anti-GAD negatif ve C-peptid yeterliyse glukoz toksisitesi kırıldıktan sonra tedavi gözden geçirilir; insülin azaltılıp GLP-1 RA / SGLT2-İ rejimine geçilebilir.',
-    link: L.tedavi,
+    link: at(L.tedavi, 'secici', 'Tedavi Seçici'),
   },
   {
     id: 'ted-askvh',
@@ -140,7 +196,7 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 1,
     explanation: 'ASKVH olan hastada HbA1c’den bağımsız olarak KV yararı kanıtlı SGLT2-İ veya GLP-1 RA eklenir. Çok yüksek risk kategorisinde LDL-K hedefi < 55 mg/dL ve ≥ %50 azalmadır; KB hedefi 120-130/70-80 mmHg. Albüminüri varlığı da ACE-İ titrasyonunu destekler. Sekonder korumada aspirin sürdürülür.',
-    link: L.tedavi,
+    link: at(L.tedavi, 'secici', 'Tedavi Seçici'),
   },
   {
     id: 'ted-kbh',
@@ -158,7 +214,7 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 2,
     explanation: 'Nefroproteksiyonun 4 sütunu: maksimum doz ACE-İ veya ARB (ikisi birlikte verilmez), eGFR ≥ 20 ise SGLT2-İ, kalıcı albüminüride K⁺ ≤ 4,8 ise finerenon (eGFR 25-59’da 10 mg), glisemi için GLP-1 RA. eGFR 30-44’te metformin en fazla 1000 mg/gün kullanılır. Finerenon sonrası 4. haftada K⁺ ve eGFR kontrol edilir.',
-    link: L.tedavi,
+    link: at(L.tedavi, 'secici', 'Tedavi Seçici'),
   },
   {
     id: 'ted-metformin-egfr',
@@ -176,7 +232,7 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 2,
     explanation: 'eGFR ≥ 45’te tam doz; 30-44’te metformin yeni başlanmaz, kullanıyorsa en fazla 1000 mg/gün’e indirilir; eGFR < 30’da kesilir. İyotlu kontrast, sepsis, dehidratasyon ve majör cerrahide geçici olarak kesilir.',
-    link: L.tedavi,
+    link: at(L.tedavi, 'egfr', 'eGFR & Doz'),
   },
   {
     id: 'ted-titrasyon',
@@ -194,7 +250,7 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 0,
     explanation: '3 günlük APG ortalaması: > 180 → +4 Ü; 130-180 → +2 Ü; 80-130 → dozu koru; < 80 veya hipoglisemi → %10-20 (2-4 Ü) azalt. Titrasyon 3 günde bir yapılır, hedef APG 80-130 mg/dL’dir.',
-    link: L.tedavi,
+    link: at(L.tedavi, 'insulin', 'İnsülin'),
   },
   {
     id: 'ted-overbasal',
@@ -212,7 +268,7 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 1,
     explanation: 'Aşırı bazalizasyon belirtileri: bazal > 0,5 Ü/kg/gün, yatma-sabah farkı ≥ 50 mg/dL, açlık normalken tokluk > 180 mg/dL. Bu durumda bazal artırılmaz; GLP-1 RA, SGLT2-İ veya en büyük öğüne 4 Ü hızlı analog (bazal-plus) eklenir.',
-    link: L.tedavi,
+    link: at(L.tedavi, 'insulin', 'İnsülin'),
   },
   {
     id: 'ted-obezite',
@@ -224,7 +280,7 @@ export const cases: CaseStudy[] = [
     options: ['İnsülin', 'Sülfonilüre', 'GLP-1 RA veya tirzepatid', 'Pioglitazon'],
     correctAnswer: 2,
     explanation: 'Tip 2 diyabette en güçlü kilo kaybını GLP-1 RA (semaglutid 1-2 mg ile ~%5-8) ve dual GIP/GLP-1 agonisti tirzepatid (~%10-15) sağlar. İnsülin, sülfonilüre ve pioglitazon kilo artışı yapar. ≥ %15 kilo kaybı remisyon sağlayabilir.',
-    link: L.tedavi,
+    link: at(L.tedavi, 'secici', 'Tedavi Seçici'),
   },
   {
     id: 'ted-yasli',
@@ -242,7 +298,25 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 1,
     explanation: 'Kırılgan yaşlıda hipoglisemi düşme, aritmi ve demans progresyonuyla ilişkilidir; sülfonilüreden kaçınılır. Hedef < %8,0’a çekilir, rejim basitleştirilir (sabah tek doz bazal veya DPP-4İ). Bakım verene 15-15 kuralı ve glukagon kullanımı öğretilir.',
-    link: L.tedavi,
+    link: at(L.ozel, 'yasli', 'Yaşlı'),
+  },
+
+  {
+    id: 'ted-hfpef',
+    topic: 'tedavi',
+    title: 'Kalp yetersizliği ve obezite',
+    description: '66 yaşında kadın, 9 yıllık tip 2 DM. Eforla nefes darlığı ve ayak bileğinde ödem nedeniyle kardiyolojide korunmuş ejeksiyon fraksiyonlu kalp yetersizliği (HFpEF) tanısı almış. Metformin 2000 mg kullanıyor.',
+    findings: ['EF: %57', 'BKİ: 35 kg/m²', 'HbA1c: %7,8', 'eGFR: 64 mL/dk/1,73 m²'],
+    question: 'Aşağıdaki ilaçlardan hangisi bu hastada kullanılmamalıdır?',
+    options: [
+      'SGLT2 inhibitörü (empagliflozin veya dapagliflozin)',
+      'Pioglitazon',
+      'Semaglutid',
+      'Tirzepatid',
+    ],
+    correctAnswer: 1,
+    explanation: 'Pioglitazon sıvı retansiyonu yapar ve kalp yetersizliğinde kontrendikedir. HFpEF’te SGLT2-İ HbA1c’den bağımsız olarak eklenir; obezite eşlik ediyorsa GLP-1 RA veya tirzepatid semptom ve kilo açısından yararlıdır. Kalp yetersizliğinde saksagliptin de kullanılmaz.',
+    link: at(L.tedavi, 'secici', 'Tedavi Seçici'),
   },
 
   // ---------- Komplikasyonlar ----------
@@ -262,7 +336,7 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 1,
     explanation: 'Düzey 1: 54-69 mg/dL; Düzey 2: < 54 mg/dL (klinik anlamlı); Düzey 3: başkasının yardımını gerektiren ağır atak (glukagon/İV dekstroz). Bilinç açıksa 15-15 kuralı uygulanır: 15 g glukoz (3-4 küp şeker veya 150 mL meyve suyu), 15 dk sonra ölçüm, düzelince kompleks karbonhidrat.',
-    link: L.komp,
+    link: at(L.komp, 'akut', 'Akut'),
   },
   {
     id: 'komp-odka',
@@ -280,7 +354,7 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 2,
     explanation: 'SGLT2-İ kullanan hastada glukoz < 250 mg/dL iken de ketoasidoz gelişebilir. Kusma veya karın ağrısında kan ketonu bakılmalıdır. SGLT2-İ derhal kesilir; İV sıvı, İV insülin ve dekstroz infüzyonu verilir. Hasta günü kuralı: akut hastalık, açlık ve elektif cerrahi öncesi SGLT2-İ kesilir.',
-    link: L.komp,
+    link: at(L.komp, 'akut', 'Akut'),
   },
   {
     id: 'komp-nefropati',
@@ -296,7 +370,7 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 1,
     explanation: 'Tip 2 DM’de tanıdan itibaren, Tip 1 DM’de 5. yıldan sonra yılda en az bir kez spot idrar AKO ve eGFR bakılır. DKBH tanısı 3-6 ay içinde ≥ 2 ölçümde AKO ≥ 30 mg/g veya eGFR < 60 ile konur. Egzersiz, ateş, İYE ve belirgin hiperglisemi geçici albüminüri yapabilir.',
-    link: L.komp,
+    link: at(L.komp, 'bobrek-goz', 'Böbrek & Göz'),
   },
   {
     id: 'komp-ipswich',
@@ -313,7 +387,7 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 1,
     explanation: 'Ipswich testinde her iki ayağın 1., 3. ve 5. parmak pulpasına 1-2 saniye hafifçe dokunulur; 6 dokunuştan ≥ 2’sinin hissedilmemesi koruyucu duyu kaybını gösterir ve 10 g monofilaman ile uyumludur. Duyu kaybına deformite veya PAH eşlik ediyorsa 1-3 ayda bir takip önerilir.',
-    link: L.komp,
+    link: at(L.komp, 'ayak', 'Nöropati & Ayak'),
   },
   {
     id: 'komp-agri',
@@ -324,7 +398,7 @@ export const cases: CaseStudy[] = [
     options: ['Parasetamol', 'NSAİİ', 'Pregabalin/gabapentin veya duloksetin', 'Tramadol veya diğer opioidler'],
     correctAnswer: 2,
     explanation: 'İlk seçenekler gabapentinoidler (pregabalin 150-600 mg/gün, gabapentin 900-3600 mg/gün) ve SNRI’lardır (duloksetin 60-120 mg/gün). Lokalize ağrıda %8 kapsaisin veya %5 lidokain kullanılabilir. Opioidler bağımlılık ve mortalite riski nedeniyle rutin önerilmez.',
-    link: L.komp,
+    link: at(L.komp, 'ayak', 'Nöropati & Ayak'),
   },
   {
     id: 'komp-naion',
@@ -341,7 +415,7 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 2,
     explanation: 'TEMD 2026, GLP-1 RA kullananlarda nadir görülen NAION için farkındalık uyarısı ekledi: ani, ağrısız, tek taraflı görme keskinliği veya alan kaybında acil oftalmoloji değerlendirmesi gerekir. Ayrıca hızlı HbA1c düşüşü mevcut retinopatiyi geçici kötüleştirebilir.',
-    link: L.komp,
+    link: at(L.komp, 'bobrek-goz', 'Böbrek & Göz'),
   },
   {
     id: 'komp-fib4',
@@ -359,7 +433,7 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 2,
     explanation: 'FIB-4 = (yaş × AST) / (trombosit [10⁹/L] × √ALT) = (61 × 54) / (142 × 6,93) ≈ 3,35. < 1,30 düşük (≥ 65 yaşta < 2,0), 1,30-2,67 belirsiz (elastografi), > 2,67 yüksek risk (hepatoloji). Viral ve otoimmün nedenler dışlanır; %7-10+ kilo kaybı hedeflenir.',
-    link: L.komp,
+    link: at(L.komp, 'karaciger', 'Karaciğer'),
   },
   {
     id: 'komp-lipid',
@@ -376,7 +450,60 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 1,
     explanation: 'Hedef organ hasarı olmayan, 1-2 ek risk faktörü (burada sigara) bulunan veya diyabet süresi ≥ 10 yıl olan hastalar yüksek risklidir: LDL-K < 70 mg/dL ve ≥ %50 azalma. 130 → 65 mg/dL için yüksek yoğunluklu statin (atorvastatin 40-80 / rosuvastatin 20-40 mg) gerekir; hedefe ulaşılamazsa ezetimib eklenir.',
-    link: L.komp,
+    link: at(L.komp, 'kv', 'Kardiyovasküler'),
+  },
+
+  {
+    id: 'komp-ht',
+    topic: 'komplikasyon',
+    isNew: true,
+    title: 'Yeni saptanan hipertansiyon',
+    description: '57 yaşında erkek, 6 yıllık tip 2 DM, metformin kullanıyor. Farklı günlerdeki ofis ölçümlerinde ve ev ölçümlerinde kan basıncı yüksek bulundu. Antihipertansif kullanmıyor.',
+    findings: ['KB: 148/94 mmHg (ortalama)', 'AKO: 85 mg/g', 'eGFR: 78 mL/dk/1,73 m²', 'K⁺: 4,3 mEq/L'],
+    question: 'TEMD 2026 ve Türk Hipertansiyon Uzlaşı Raporu 2025’e göre en uygun yaklaşım hangisidir?',
+    options: [
+      '3 ay yaşam tarzı değişikliği, sonra yeniden değerlendirme',
+      'Yaşam tarzıyla birlikte beklemeden kombinasyon: ACE-İ veya ARB + tiyazid ya da KKB; hedef 120-130 / 70-80 mmHg',
+      'ACE-İ + ARB kombinasyonu; hedef < 140/90 mmHg',
+      'Beta bloker monoterapisi; hedef < 150/90 mmHg',
+    ],
+    correctAnswer: 1,
+    explanation: '18-79 yaşta ilaç eşiği ≥ 140/90, hedef 120-130 / 70-80 mmHg’dir. KB ≥ 140/90’da beklemeden yaşam tarzı + ikili kombinasyon başlanır; albüminüri olduğu için kombinasyonun bir ayağı ACE-İ veya ARB olmalıdır. ACE-İ ile ARB birlikte verilmez. Önce 3 ay yaşam tarzı denemesi yalnızca KB 130-139 / 80-89 olanlar içindir.',
+    link: at(L.komp, 'kv', 'Kardiyovasküler'),
+  },
+  {
+    id: 'komp-hhd',
+    topic: 'komplikasyon',
+    title: 'Bakımevinde bilinç bulanıklığı',
+    description: '82 yaşında kadın, bakımevinde kalıyor; tip 2 DM için linagliptin ve bazal insülin kullanıyor. Bir haftadır az yiyip içiyor, idrar yolu enfeksiyonu belirtileri var; bugün uykuya meyilli ve konfüze. Mukozalar çok kuru.',
+    findings: ['PG: 742 mg/dL', 'pH: 7,36 · HCO₃: 21 mEq/L', 'β-hidroksibütirat: 0,8 mmol/L', 'Na⁺: 148 mEq/L'],
+    question: 'Tanı ve birinci basamakta ilk yaklaşım hangisidir?',
+    options: [
+      'DKA; SC hızlı etkili insülin yapılır, ertesi gün kontrol',
+      'HHD; damar yolu açılır, %0,9 NaCl başlanır ve acil sevk edilir',
+      'Ağır hipoglisemi; 1 mg glukagon yapılır',
+      'İdrar yolu enfeksiyonuna bağlı deliryum; oral antibiyotik ve bol sıvı önerilir',
+    ],
+    correctAnswer: 1,
+    explanation: 'Glukoz > 600, pH > 7,30, HCO₃ ≥ 15, düşük keton ve ozmolalite 2 × 148 + 742 / 18 ≈ 337 mOsm/kg (> 320): hiperozmolar hiperglisemik durum. Günler içinde gelişir, sıklıkla enfeksiyonla tetiklenir ve mortalitesi DKA’dan yüksektir. Birinci basamakta damar yolu açılır, %0,9 NaCl başlanır (yaşlıda sıvı yüküne dikkat), insülinden önce K⁺ bakılır ve hasta acil sevk edilir.',
+    link: at(L.komp, 'akut', 'Akut'),
+  },
+  {
+    id: 'komp-charcot',
+    topic: 'komplikasyon',
+    title: 'Sıcak, şiş ayak',
+    description: '61 yaşında erkek, 17 yıllık tip 2 DM, periferik nöropatisi var. Bir haftadır sağ ayağında şişlik ve kızarıklık fark etmiş; ağrısı hafif, ateşi yok, yara yok. İki hafta önce merdivenden inerken ayağını burkmuş.',
+    findings: ['Sağ ayak soldan 3 °C daha sıcak', '10 g monofilaman: iki ayakta hissetmiyor', 'Ayak nabızları: palpabl', 'Direkt grafi: normal'],
+    question: 'En uygun yaklaşım hangisidir?',
+    options: [
+      'Selülit; oral antibiyotik verilir, yürümeye devam edebilir',
+      'Grafi normal olduğu için burkulma kabul edilir; elastik bandaj ve analjezik',
+      'Akut Charcot nöroartropatisi düşünülür; ayağa yük verme hemen kesilir, MRG ve diyabetik ayak/ortopedi merkezine acil sevk',
+      'Gut artriti; kolşisin başlanır',
+    ],
+    correctAnswer: 2,
+    explanation: 'Nöropatili hastada tek taraflı sıcak (> 2 °C fark), şiş, kızarık ve çoğu zaman az ağrılı ayak, aksi kanıtlanana kadar akut Charcot’tur; küçük bir travma tetikleyebilir. Erken dönemde grafi normal olabilir, MRG altın standarttır. Yükten kurtarma geciktirilirse kalıcı deformite ve ülser gelişir. Selülit, DVT, gut ve osteomiyelit ayırıcı tanıda düşünülür.',
+    link: at(L.komp, 'ayak', 'Nöropati & Ayak'),
   },
 
   // ---------- Özel durumlar ----------
@@ -394,7 +521,7 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 2,
     explanation: 'Tüm gebelere 24-28. haftalar arasında tarama yapılır. Tek aşamalı 75 g OGTT’de (IADPSG) açlık ≥ 92, 1. saat ≥ 180 veya 2. saat ≥ 153 mg/dL değerlerinden biri tanı koydurur. İki aşamalıda 50 g tarama ≥ 140 ise 100 g OGTT yapılır.',
-    link: L.ozel,
+    link: at(L.ozel, 'gebelik', 'Gebelik'),
   },
   {
     id: 'ozel-gdm-tedavi',
@@ -412,7 +539,7 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 2,
     explanation: 'Gebelikte hedefler: açlık 70-95, 1. saat < 140, 2. saat < 120 mg/dL. Beslenme tedavisi yetersizse altın standart insülindir (aspart, lispro, detemir, glargin). SGLT2-İ, GLP-1 RA ve sülfonilüreler kullanılmaz. Doğum sonrası 4-12. haftada 75 g OGTT ile yeniden sınıflama yapılır.',
-    link: L.ozel,
+    link: at(L.ozel, 'gebelik', 'Gebelik'),
   },
   {
     id: 'ozel-periop',
@@ -429,7 +556,7 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 1,
     explanation: 'Öglisemik DKA riski nedeniyle SGLT2-İ ameliyattan 3 gün önce (ertugliflozin 4 gün) kesilir ve oral alım normale dönünce yeniden başlanır. Metformin ameliyat sabahı alınmaz; haftalık GLP-1 RA’da aspirasyon riski 1 hafta önceden değerlendirilir; bazal insülin kesilmez, sabah dozu %20-25 azaltılır.',
-    link: L.ozel,
+    link: at(L.ozel, 'hasta-gunu', 'Hasta Günü & Cerrahi'),
   },
   {
     id: 'ozel-ici',
@@ -447,7 +574,93 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 2,
     explanation: 'PD-1/PD-L1 inhibitörleri %1-2 sıklıkla fulminan Tip 1 DM benzeri otoimmün beta hücre yıkımı yapar; genellikle DKA ile başlar. Hasar geri dönüşümsüzdür, steroid yararsızdır ve kalıcı insülin gerekir. İmmünoterapi alan hastada susama/poliüri gibi yakınmalarda glukoz bakılmalıdır.',
-    link: L.ozel,
+    link: at(L.ozel, 'steroid', 'Steroid & Diğer'),
+  },
+
+  {
+    id: 'ozel-ramazan',
+    topic: 'ozel',
+    title: 'Ramazanda oruç isteği',
+    description: '62 yaşında kadın, 15 yıllık tip 2 DM, bazal-bolus insülin kullanıyor ve yalnız yaşıyor. Ramazana 6 hafta var, oruç tutmak istiyor. İki ay önce evde bilincini kaybettiği bir hipoglisemi atağı geçirmiş.',
+    findings: ['HbA1c: %10,4', 'APG: 180-260 mg/dL', 'eGFR: 58 mL/dk/1,73 m²'],
+    question: 'TEMD’ye göre en uygun yaklaşım hangisidir?',
+    options: [
+      'Oruç tutabilir; bazal insülin iftara alınıp aynı dozda sürdürülür',
+      'Oruç tutabilir; yalnızca sahurdaki bolus atlanır',
+      'Çok yüksek riskli grupta; oruç tutması önerilmez, gerekçesi hastaya anlatılır',
+      'Oruç tutabilir; insülin kesilip sülfonilüreye geçilir',
+    ],
+    correctAnswer: 2,
+    explanation: 'TEMD (Şekil 18.1) ciddi veya tekrarlayan hipoglisemi, HbA1c > %10, APG > 300 mg/dL, son 3 ayda DKA/HHD, gebelik, tip 1 DM, diyaliz ve bilişsel bozukluğu çok yüksek risk sayar; bu hastalar oruç tutmamalıdır. Değerlendirme ramazandan 4-8 hafta önce yapılır. Hekimin amacı oruca teşvik değil, oruçta ısrar eden hastayı zarardan korumaktır.',
+    link: at(L.ozel, 'ramazan', 'Ramazan'),
+  },
+  {
+    id: 'ozel-steroid',
+    topic: 'ozel',
+    title: 'Steroid başlanan hastada hiperglisemi',
+    description: '70 yaşında erkek, 7 yıllık tip 2 DM, yalnızca metformin kullanıyor. KOAH alevlenmesi nedeniyle 10 günlük sabah tek doz prednizolon 40 mg başlanmış. Glukoz ölçümlerini getiriyor.',
+    findings: ['Açlık glukozu: 112-125 mg/dL', 'Öğleden sonra / akşam yemeği sonrası: 280-340 mg/dL', 'HbA1c: %6,9', 'Ağırlık: 78 kg'],
+    question: 'Hiperglisemi için en uygun yaklaşım hangisidir?',
+    options: [
+      'Açlık glukozu normal olduğu için ek tedavi gerekmez',
+      'Yatarken glargin başlanır ve açlık glukozuna göre titre edilir',
+      'Sabah steroidle birlikte NPH insülin başlanır; steroid azaltıldığı gün NPH de orantılı azaltılır',
+      'Glimepirid eklenir ve steroid bitince de sürdürülür',
+    ],
+    correctAnswer: 2,
+    explanation: 'Sabah tek doz prednizolon öğleden sonra ve akşam pik yapan hiperglisemi oluşturur; açlık glukozu normal kalabilir. Bu yüzden izlem öğleden sonra / akşam yemeği sonrası ölçümle yapılır. Etki profiline uyan NPH sabah steroidle birlikte yapılır (başlangıç dozu Steroid & Diğer sekmesindeki hesaplayıcıda). Steroid azaltıldığında insülin direnci hızla çözülür; NPH azaltılmazsa ağır hipoglisemi gelişebilir.',
+    link: at(L.ozel, 'steroid', 'Steroid & Diğer'),
+  },
+  {
+    id: 'ozel-gdm-dogumsonu',
+    topic: 'ozel',
+    title: 'GDM sonrası izlem',
+    description: '33 yaşında kadın; gebeliğin 30. haftasında GDM tanısı almış ve insülinle izlenmiş. Üç gün önce sağlıklı bir bebek doğurdu, emziriyor. Doğumdan sonra ölçülen glukozları normal.',
+    findings: ['Gebelikte bazal insülin: 14 Ü/gün', 'Doğum sonrası açlık glukozu: 88-96 mg/dL', 'Gebelik öncesi BKİ: 31 kg/m²'],
+    question: 'Doğum sonrası yaklaşım hangisidir?',
+    options: [
+      'İnsülin aynı dozda 6 hafta sürdürülür',
+      'İnsülin kesilir; 4-12. haftada 75 g OGTT yapılır, sonra ömür boyu 1-3 yılda bir diyabet taraması',
+      'İnsülin kesilir; glukozlar normal olduğu için başka test gerekmez',
+      'Metformin başlanır ve emzirme kesilir',
+    ],
+    correctAnswer: 1,
+    explanation: 'GDM’de insülin genellikle doğumla kesilir. TEMD, GDM’li herkese doğum sonrası 4-12. haftada 75 g OGTT ile prediyabet/diyabet taramasını ve ömür boyu 1-3 yıl aralıklarla taramayı önerir (B); doğum sonrası normal glukoz riski ortadan kaldırmaz. OGTT yapılamazsa 6-12. ayda HbA1c alternatif olabilir. Yaşam boyu tip 2 diyabet riski yaklaşık %50-60 olduğundan yaşam tarzı önerileri sürdürülür.',
+    link: at(L.ozel, 'gebelik', 'Gebelik'),
+  },
+  {
+    id: 'ozel-cocuk',
+    topic: 'ozel',
+    title: 'Obez ergende yeni tanı',
+    description: '14 yaşında erkek, okul taramasında kilo fazlalığı nedeniyle yönlendirilmiş. Son aylarda çok su içiyor. Babası tip 2 diyabetli; boynunda akantozis nigrikans var. Ketoz ve asidoz yok.',
+    findings: ['BKİ: > 97. persentil', 'HbA1c: %9,2', 'Rastgele PG: 286 mg/dL', 'Adacık otoantikorları: negatif', 'İdrar ketonu: negatif'],
+    question: 'Başlangıç tedavisi hangisidir? (İzlem çocuk endokrinolojisiyle birlikte yapılır.)',
+    options: [
+      'Yalnızca yaşam tarzı değişikliği; 3 ay sonra kontrol',
+      'Bazal insülin + metformin; glisemi düzelince insülin azaltılabilir',
+      'Sülfonilüre monoterapisi',
+      'Acil İV insülin infüzyonu (DKA protokolü)',
+    ],
+    correctAnswer: 1,
+    explanation: 'Pediatrik tip 2 diyabette HbA1c ≥ %8,5 veya PG ≥ 250 mg/dL olup ketoz yoksa başlangıç tedavisi bazal insülin + metformindir; glisemi düzelince insülin azaltılabilir. HbA1c < %8,5 ve metabolik olarak stabil olanlarda yaşam tarzı + metformin başlanır, hedefe ulaşılamazsa GLP-1 RA veya insülin eklenir. DKA/HHD yoksa İV insülin gerekmez.',
+    link: at(L.ozel, 'cocuk', 'Çocuk & Genç'),
+  },
+  {
+    id: 'ozel-sadmans',
+    topic: 'ozel',
+    title: 'İshalli hastada ilaç düzenlemesi',
+    description: '66 yaşında erkek, tip 2 DM ve hipertansiyon. İki gündür ateş, ishal ve bulantısı var; az yiyip içebiliyor. Metformin 2000 mg, linagliptin 5 mg, ramipril 10 mg ve hidroklorotiyazid 25 mg kullanıyor.',
+    findings: ['Kapiller glukoz: 196 mg/dL', 'Ortostatik baş dönmesi', 'Kan ketonu: negatif'],
+    question: 'Hasta günü kurallarına göre hangi ilaçlar geçici olarak kesilir?',
+    options: [
+      'Hiçbiri; tüm ilaçlar aynen sürdürülür',
+      'Yalnızca linagliptin',
+      'Metformin, ramipril ve hidroklorotiyazid; normal yeme-içmeye dönüldükten 24-48 saat sonra yeniden başlanır',
+      'Tüm ilaçlar kesilir, iyileşince yeniden değerlendirilir',
+    ],
+    correctAnswer: 2,
+    explanation: 'SADMANS: Sülfonilüre, ACE-İ, Diüretik, Metformin, ARB, NSAİİ ve SGLT2-İ dehidratasyon yapan akut hastalıkta geçici olarak kesilir; hipoglisemi, akut böbrek hasarı ve laktik asidoz riskini azaltır. Listede olmayan linagliptin sürdürülebilir. Glukoz 3-4 saatte bir ölçülür, şekersiz sıvılarla hidrasyon sağlanır; sürekli kusma, sıvı tutamama veya keton pozitifliğinde hasta acile yönlendirilir.',
+    link: at(L.ozel, 'hasta-gunu', 'Hasta Günü & Cerrahi'),
   },
 
   // ---------- Yaşam tarzı ----------
@@ -465,7 +678,7 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 1,
     explanation: 'Haftada en az 150 dk orta şiddette aerobik egzersiz (maksimal kalp hızının %50-70’i), ardışık olmayan 2-3 gün büyük kas gruplarına direnç egzersizi önerilir. Uzun oturma süreleri her 30 dakikada hafif hareketle kesilmelidir.',
-    link: L.yasam,
+    link: at(L.yasam, 'egzersiz', 'Egzersiz'),
   },
   {
     id: 'yasam-egzersiz-guvenlik',
@@ -483,6 +696,57 @@ export const cases: CaseStudy[] = [
     ],
     correctAnswer: 1,
     explanation: 'Egzersiz öncesi PG > 250 mg/dL ise keton bakılır; keton pozitifse egzersiz yapılmaz, çünkü ağır egzersiz hiperglisemi ve ketozu artırabilir. PG < 90-100 mg/dL ise (insülin/SU kullananlarda) 15-30 g karbonhidrat alınır; 90-250 mg/dL çoğu egzersiz için güvenlidir.',
-    link: L.yasam,
+    link: at(L.yasam, 'egzersiz', 'Egzersiz'),
+  },
+  {
+    id: 'yasam-arac',
+    topic: 'yasam',
+    title: 'İnsülin kullanan sürücü',
+    description: '53 yaşında erkek, bazal-bolus insülin kullanıyor; her sabah işe arabayla gidiyor. Yola çıkmadan önce ölçtüğü glukoz 82 mg/dL.',
+    findings: ['Hipoglisemi farkındalığı: korunmuş', 'Son 6 ayda ağır hipoglisemi: yok'],
+    question: 'Ne yapmalıdır?',
+    options: [
+      'Belirtisi yoksa hemen yola çıkabilir',
+      '15-20 g karbonhidrat alır, glukoz yükselmeden yola çıkmaz; araçta hızlı etkili şeker bulundurur',
+      'O sabahki bazal insülinini atlayıp yola çıkar',
+      'Yolda belirti olursa sürerken meyve suyu içip devam eder',
+    ],
+    correctAnswer: 1,
+    explanation: 'İnsülin veya sülfonilüre kullananlar sürüşten önce glukoz ölçer; PG < 90 mg/dL ise 15-20 g karbonhidrat almadan yola çıkmaz. Sürüşte hipoglisemi belirtisi olursa araç güvenli yere çekilir, kontak kapatılır, 15 g glukoz alınır; PG > 90 olduktan 45 dakika sonra sürüşe devam edilir. Araçta glukoz tableti veya meyve suyu ve ölçüm cihazı bulunur.',
+    link: at(L.yasam, 'gunluk', 'Günlük Yaşam'),
+  },
+  {
+    id: 'yasam-alkol',
+    topic: 'yasam',
+    title: 'Düğünde alkol',
+    description: '48 yaşında erkek, tip 2 DM için metformin ve gliklazid MR kullanıyor. Hafta sonu akşam bir düğüne gidecek ve alkol almayı düşünüyor.',
+    findings: ['HbA1c: %7,1', 'Son 3 ayda hipoglisemi: yok'],
+    question: 'Hangisi doğru bir öneridir?',
+    options: [
+      'Alkol kan şekerini yükselttiği için o gün gliklazid dozu artırılır',
+      'En fazla 2 standart kadeh; aç karnına içilmez, karbonhidratlı yiyecekle alınır; yatmadan önce ve ertesi sabah glukoz ölçülür',
+      'Akşam yemeği atlanırsa alkolün hipoglisemi riski olmaz',
+      'Sülfonilüre kullananlarda alkolün hipoglisemi riski yoktur',
+    ],
+    correctAnswer: 1,
+    explanation: 'Alkol karaciğerin glukoz üretimini baskılar; özellikle sülfonilüre veya insülin kullananlarda ve aç karnına içildiğinde 24 saate kadar gecikmiş hipoglisemi yapabilir. Kullanılıyorsa sınır kadında ≤ 1, erkekte ≤ 2 standart kadeh/gündür. Hipoglisemi belirtileri sarhoşlukla karışabileceği için yanındakilerin de durumu bilmesi ve şeker bulundurması önerilir.',
+    link: at(L.yasam, 'beslenme', 'Beslenme'),
+  },
+  {
+    id: 'yasam-remisyon',
+    topic: 'yasam',
+    title: 'Bariatrik cerrahi sonrası',
+    description: '45 yaşında kadın; 8 yıllık tip 2 DM nedeniyle metformin ve SGLT2-İ kullanırken, BKİ 41 kg/m² iken sleeve gastrektomi geçirdi. Bir yılda başlangıç kilosunun %22’sini kaybetti; tüm diyabet ilaçları 5 ay önce kesildi.',
+    findings: ['Son HbA1c: %6,0 (ilaçsız)', 'BKİ: 32 kg/m²', 'Göz dibi (2 yıl önce): hafif NPDR'],
+    question: 'Durum ve izlem için hangisi doğrudur?',
+    options: [
+      'Diyabet iyileşmiştir; diyabet izlemi ve komplikasyon taraması gerekmez',
+      'Remisyondadır (ilaçsız ≥ 3 ay HbA1c < %6,5); yılda en az bir HbA1c ile göz, böbrek ve ayak taramaları sürdürülür',
+      'Remisyon için HbA1c < %5,7 olmalıdır; metformin yeniden başlanır',
+      'Remisyondan ancak 5 yıl ilaçsız izlemden sonra söz edilebilir',
+    ],
+    correctAnswer: 1,
+    explanation: 'Remisyon: tüm glukoz düşürücü ilaçlar kesildikten en az 3 ay sonra HbA1c < %6,5. Remisyondaki hasta “iyileşmiş” sayılmaz; diyabet yeniden ortaya çıkabilir ve mevcut retinopati izlem gerektirir. Yılda en az bir HbA1c ile göz, böbrek ve ayak taramaları sürdürülür.',
+    link: at(L.yasam, 'kilo', 'Kilo Yönetimi'),
   },
 ];

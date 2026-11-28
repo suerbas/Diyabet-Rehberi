@@ -1,7 +1,7 @@
-import { PageHeader } from './shared/ui';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, CheckCircle, XCircle, ArrowLeft, ArrowRight, RefreshCw, Play, Trophy, RotateCcw, Sparkles, ExternalLink, Home } from 'lucide-react';
+import { BookOpen, Check, X, ArrowLeft, ArrowRight, RefreshCw, Play, RotateCcw, Sparkles, ArrowUpRight, Home, Flag } from 'lucide-react';
+import { PageHeader } from './shared/ui';
 import { cases, CaseStudy, Topic, topicLabels } from './cases/caseData';
 
 interface QuizItem {
@@ -9,6 +9,8 @@ interface QuizItem {
   options: string[];
   correct: number;
 }
+
+type Limit = 10 | 20 | 'all';
 
 const shuffle = <T,>(arr: T[]): T[] => {
   const a = [...arr];
@@ -26,10 +28,24 @@ const toQuizItem = (c: CaseStudy): QuizItem => {
 };
 
 const topics = Object.keys(topicLabels) as Topic[];
+const letter = (i: number) => String.fromCharCode(65 + i);
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/* "APG: 108 mg/dL" → label + value, shown like a lab report */
+const splitFinding = (f: string) => {
+  const i = f.indexOf(': ');
+  return i === -1 ? { label: f, value: null } : { label: f.slice(0, i), value: f.slice(i + 2) };
+};
+
+const verdict = (pct: number) =>
+  pct >= 85 ? 'Çok iyi; rehberin büyük bölümüne hâkimsiniz.'
+  : pct >= 60 ? 'İyi; yanlış yaptığınız vakaların bölümlerine göz atın.'
+  : 'Yanlış yaptığınız vakaları ilgili bölümlerle birlikte tekrar çözün.';
 
 const CaseStudies: React.FC = () => {
   const [selectedTopics, setSelectedTopics] = useState<Set<Topic>>(new Set(topics));
   const [onlyNew, setOnlyNew] = useState(false);
+  const [limit, setLimit] = useState<Limit>(10);
   const [phase, setPhase] = useState<'select' | 'quiz' | 'result'>('select');
   const [items, setItems] = useState<QuizItem[]>([]);
   const [index, setIndex] = useState(0);
@@ -41,6 +57,7 @@ const CaseStudies: React.FC = () => {
     () => cases.filter(c => selectedTopics.has(c.topic) && (!onlyNew || c.isNew)),
     [selectedTopics, onlyNew],
   );
+  const quizSize = limit === 'all' ? pool.length : Math.min(limit, pool.length);
 
   const countFor = (t: Topic) => cases.filter(c => c.topic === t && (!onlyNew || c.isNew)).length;
 
@@ -49,16 +66,20 @@ const CaseStudies: React.FC = () => {
     next.has(t) ? next.delete(t) : next.add(t);
     return next;
   });
+  const allOn = topics.every(t => selectedTopics.has(t));
 
   const isRight = (it: QuizItem) => answers[it.c.id] === it.correct;
+  const top = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  const start = (list: CaseStudy[]) => {
-    setItems(list.map(toQuizItem));
+  // Cases are drawn at random from the selected topics, then grouped back by topic order
+  const start = (list: CaseStudy[], size = list.length) => {
+    const picked = shuffle(list).slice(0, size);
+    setItems(picked.map(toQuizItem));
     setIndex(0);
     setAnswers({});
     setQuizActive(true);
     setPhase('quiz');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    top();
   };
 
   const choose = (i: number) => {
@@ -67,28 +88,25 @@ const CaseStudies: React.FC = () => {
     setAnswers(a => ({ ...a, [id]: i }));
   };
 
-  const goTo = (i: number) => {
-    setIndex(i);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const finish = () => {
-    setQuizActive(false);
-    setPhase('result');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
+  const goTo = (i: number) => { setIndex(i); top(); };
+  const finish = () => { setQuizActive(false); setPhase('result'); top(); };
   const prev = () => { if (index > 0) goTo(index - 1); };
   const next = () => (index < items.length - 1 ? goTo(index + 1) : finish());
-  const toHome = () => { setPhase('select'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const toHome = () => { setPhase('select'); top(); };
 
-  // Keyboard shortcuts: left / right arrow for previous / next question
+  // Keyboard: ← → move between questions, A-D or 1-4 answer
   useEffect(() => {
     if (phase !== 'quiz') return;
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if ((e.target as HTMLElement)?.closest('input, textarea, select')) return;
       if (e.key === 'ArrowLeft') prev();
-      if (e.key === 'ArrowRight') next();
+      else if (e.key === 'ArrowRight') next();
+      else {
+        const k = e.key.toUpperCase();
+        const i = '1234'.includes(k) ? Number(k) - 1 : 'ABCD'.indexOf(k);
+        if (i >= 0 && i < items[index].options.length) choose(i);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -99,46 +117,82 @@ const CaseStudies: React.FC = () => {
     return (
       <Shell>
         {quizActive && items.length > 0 && (
-          <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
-            <span className="text-sm text-indigo-900">
-              Devam eden test: <strong>Soru {index + 1} / {items.length}</strong> · {Object.keys(answers).length} yanıt
+          <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-yellow-300 border-[3px] border-black p-4">
+            <span className="font-mono text-sm">
+              Devam eden test: <strong>{index + 1} / {items.length}</strong> · {Object.keys(answers).length} yanıt
             </span>
             <button onClick={() => setPhase('quiz')}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center justify-center gap-2">
-              Teste devam et <ArrowRight size={16} />
+              className="bg-black text-white px-4 py-2 font-bold flex items-center justify-center gap-2">
+              Teste dön <ArrowRight size={16} />
             </button>
           </div>
         )}
-        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
-          <h3 className="text-xl font-bold text-slate-900 mb-1">Konuları seçin</h3>
-          <p className="text-sm text-slate-500 mb-6">Seçtiğiniz konulardaki vakalar sırayla sorulur; seçenekler her testte karıştırılır.</p>
 
-          <div className="flex flex-wrap gap-2 mb-5">
-            {topics.map(t => {
-              const on = selectedTopics.has(t);
-              const n = countFor(t);
-              return (
-                <button key={t} onClick={() => toggleTopic(t)} aria-pressed={on} disabled={n === 0}
-                  className={`px-4 py-2 rounded-full text-sm font-semibold border transition-colors disabled:opacity-40 ${on ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'}`}>
-                  {topicLabels[t]} <span className={on ? 'text-indigo-200' : 'text-slate-400'}>({n})</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <label className="flex items-center gap-2 text-sm text-slate-700 mb-8">
-            <input type="checkbox" checked={onlyNew} onChange={e => setOnlyNew(e.target.checked)} className="w-4 h-4 accent-indigo-600" />
-            Yalnızca TEMD 2026 ile eklenen yeni vakalar
-          </label>
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <span className="text-slate-600 text-sm"><strong className="text-slate-900 text-lg">{pool.length}</strong> vaka seçildi</span>
-            <button onClick={() => start(pool)} disabled={pool.length === 0}
-              className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white px-6 py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors shadow-lg shadow-indigo-200">
-              <Play size={18} /> Teste başla
-            </button>
-          </div>
+        <div className="flex items-end justify-between gap-4 mb-4">
+          <h3 className="text-2xl md:text-3xl font-black">1 · Konuları seçin</h3>
+          <button onClick={() => setSelectedTopics(allOn ? new Set() : new Set(topics))}
+            className="font-mono text-sm underline underline-offset-4 hover:bg-yellow-300 px-1">
+            {allOn ? 'Hiçbirini seçme' : 'Tümünü seç'}
+          </button>
         </div>
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-10">
+          {topics.map((t, i) => {
+            const on = selectedTopics.has(t);
+            const n = countFor(t);
+            return (
+              <button key={t} onClick={() => toggleTopic(t)} aria-pressed={on} disabled={n === 0}
+                className={`text-left p-4 border-[3px] border-black flex flex-col gap-3 min-h-[124px] disabled:opacity-40 ${on ? 'bg-yellow-300 shadow-sm' : 'bg-white'}`}>
+                <span className="flex items-center justify-between w-full">
+                  <span className="font-mono text-xs font-bold">{pad(i + 1)}</span>
+                  <span className={`w-6 h-6 border-[3px] border-black flex items-center justify-center ${on ? 'bg-black text-yellow-300' : 'bg-white'}`}>
+                    {on && <Check size={14} strokeWidth={4} />}
+                  </span>
+                </span>
+                <span className="font-sans font-extrabold text-[15px] leading-tight">{topicLabels[t]}</span>
+                <span className="font-mono text-xs mt-auto">{n} vaka</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <h3 className="text-2xl md:text-3xl font-black mb-4">2 · Testi ayarlayın</h3>
+        <div className="grid md:grid-cols-2 gap-3 mb-10">
+          <div className="bg-white border-[3px] border-black p-4">
+            <div className="font-mono text-xs font-bold uppercase tracking-wider mb-3">Soru sayısı</div>
+            <div className="grid grid-cols-3 border-[3px] border-black" role="group" aria-label="Soru sayısı">
+              {([10, 20, 'all'] as Limit[]).map((l, i) => (
+                <button key={String(l)} onClick={() => setLimit(l)} aria-pressed={limit === l}
+                  className={`py-2 font-bold ${i > 0 ? 'border-l-[3px] border-black' : ''} ${limit === l ? 'bg-black text-white' : 'bg-white hover:bg-yellow-100'}`}>
+                  {l === 'all' ? `Tümü (${pool.length})` : l}
+                </button>
+              ))}
+            </div>
+            <p className="text-xs text-slate-700 mt-2">Vakalar seçili konulardan rastgele gelir; seçenekler her testte karıştırılır.</p>
+          </div>
+          <label className="bg-white border-[3px] border-black p-4 flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" checked={onlyNew} onChange={e => setOnlyNew(e.target.checked)} className="sr-only peer" />
+            <span className={`w-6 h-6 mt-0.5 shrink-0 border-[3px] border-black flex items-center justify-center ${onlyNew ? 'bg-black text-yellow-300' : 'bg-white'} peer-focus-visible:outline peer-focus-visible:outline-[3px]`}>
+              {onlyNew && <Check size={14} strokeWidth={4} />}
+            </span>
+            <span>
+              <span className="font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5"><Sparkles size={14} /> Yalnızca TEMD 2026 yenilikleri</span>
+              <span className="block font-sans text-sm text-slate-700 mt-1 normal-case tracking-normal">2026 güncellemesiyle gelen konular: 1. saat OGTT, Ipswich testi, NAION, yeni KB hedefleri ve diğerleri ({cases.filter(c => c.isNew).length} vaka).</span>
+            </span>
+          </label>
+        </div>
+
+        <div className="bg-black text-white border-[3px] border-black p-5 md:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="font-mono text-xs uppercase tracking-wider text-slate-400">Hazır</div>
+            <div className="text-3xl md:text-4xl font-black leading-none mt-1">{quizSize} <span className="text-lg font-bold">soru</span></div>
+            <div className="font-mono text-xs text-slate-400 mt-1">{pool.length} vakalık havuzdan</div>
+          </div>
+          <button onClick={() => start(pool, quizSize)} disabled={pool.length === 0}
+            className="bg-primary px-7 py-4 font-bold text-lg flex items-center justify-center gap-2 shadow-sm disabled:opacity-40 border-[3px] border-white">
+            <Play size={20} /> Teste başla
+          </button>
+        </div>
+        <p className="font-mono text-xs text-slate-700 mt-3 hidden md:block">Klavye: A-D veya 1-4 yanıt verir, ← → sorular arasında gezdirir.</p>
       </Shell>
     );
   }
@@ -158,48 +212,73 @@ const CaseStudies: React.FC = () => {
 
     return (
       <Shell>
-        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
-          <div className="text-center mb-8">
-            <Trophy size={40} className="mx-auto text-amber-500 mb-3" />
-            <div className="text-4xl font-bold text-slate-900">{correctCount} / {items.length}</div>
-            <div className="text-slate-500 mt-1">%{pct} doğru{skippedCount > 0 && ` · ${skippedCount} soru boş bırakıldı`}</div>
+        <div className="grid md:grid-cols-[auto_1fr] gap-6 md:gap-10 items-end border-b-[3px] border-black pb-8 mb-8">
+          <div>
+            <div className="font-mono text-xs font-bold uppercase tracking-wider mb-2">Sonuç</div>
+            <div className="num-outline font-mono font-bold leading-none text-[72px] md:text-[112px]">{correctCount}/{items.length}</div>
           </div>
-
-          <div className="grid sm:grid-cols-2 gap-2 mb-8">
-            {byTopic.map(x => (
-              <div key={x.t} className="flex justify-between items-center bg-slate-50 border border-slate-100 rounded-lg px-4 py-2 text-sm">
-                <span className="text-slate-700">{topicLabels[x.t]}</span>
-                <span className={`font-bold ${x.ok === x.total ? 'text-green-700' : 'text-slate-900'}`}>{x.ok}/{x.total}</span>
-              </div>
-            ))}
+          <div>
+            <div className="text-3xl md:text-5xl font-black"><span className="hl">%{pct} doğru</span></div>
+            <p className="text-slate-700 mt-3 md:text-lg">{verdict(pct)}{skippedCount > 0 && ` ${skippedCount} soru boş bırakıldı.`}</p>
           </div>
+        </div>
 
-          {wrong.length > 0 && (
-            <div className="mb-8">
-              <h3 className="font-bold text-slate-900 mb-3">Yanlış veya boş bırakılan vakalar</h3>
-              <ul className="space-y-3">
-                {wrong.map(it => (
-                  <li key={it.c.id} className="border border-red-100 bg-red-50/50 rounded-xl p-4 text-sm">
-                    <div className="font-semibold text-slate-900">{it.c.title}{answers[it.c.id] === undefined && <span className="ml-2 text-xs font-normal text-slate-500">(boş)</span>}</div>
-                    <div className="text-slate-700 mt-1"><span className="text-green-700 font-semibold">Doğru yanıt:</span> {it.options[it.correct]}</div>
-                  </li>
-                ))}
-              </ul>
+        <h3 className="text-2xl font-black mb-4">Konulara göre</h3>
+        <div className="space-y-3 mb-10">
+          {byTopic.map(x => (
+            <div key={x.t} className="grid grid-cols-[minmax(0,9rem)_1fr_auto] sm:grid-cols-[12rem_1fr_auto] items-center gap-3">
+              <span className="font-semibold text-sm">{topicLabels[x.t]}</span>
+              <span className="h-6 border-[3px] border-black bg-white relative" aria-hidden="true">
+                <span className={`absolute inset-y-0 left-0 ${x.ok === x.total ? 'bg-green-400' : 'bg-yellow-300'}`} style={{ width: `${(x.ok / x.total) * 100}%` }} />
+              </span>
+              <span className="font-mono text-sm font-bold w-12 text-right">{x.ok}/{x.total}</span>
             </div>
-          )}
+          ))}
+        </div>
 
-          <div className="flex flex-col sm:flex-row gap-3 justify-end">
-            {wrong.length > 0 && (
-              <button onClick={() => start(wrong.map(w => w.c))}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors">
-                <RotateCcw size={18} /> Yanlışları tekrar çöz
-              </button>
-            )}
-            <button onClick={() => setPhase('select')}
-              className="bg-slate-800 hover:bg-slate-900 text-white px-5 py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors">
-              <RefreshCw size={18} /> Yeni test
-            </button>
+        {wrong.length > 0 && (
+          <div className="mb-10">
+            <h3 className="text-2xl font-black mb-4">Gözden geçirin ({wrong.length})</h3>
+            <div className="space-y-3">
+              {wrong.map(it => (
+                <details key={it.c.id} className="group bg-white border-[3px] border-black">
+                  <summary className="cursor-pointer list-none p-4 flex items-start gap-3">
+                    <span className="w-7 h-7 shrink-0 bg-[#ff5a47] border-[3px] border-black flex items-center justify-center">
+                      {answers[it.c.id] === undefined ? <Flag size={14} /> : <X size={14} strokeWidth={4} />}
+                    </span>
+                    <span className="flex-1">
+                      <span className="font-bold block">{it.c.title}</span>
+                      <span className="font-mono text-xs">{topicLabels[it.c.topic]}{answers[it.c.id] === undefined && ' · boş'}</span>
+                    </span>
+                    <span className="font-mono text-xs underline underline-offset-4 group-open:hidden">Aç</span>
+                    <span className="font-mono text-xs underline underline-offset-4 hidden group-open:inline">Kapat</span>
+                  </summary>
+                  <div className="px-4 pb-4 border-t-[3px] border-black pt-3 text-sm space-y-2">
+                    <p><strong>Doğru yanıt:</strong> {it.options[it.correct]}</p>
+                    <p className="text-slate-700">{it.c.explanation}</p>
+                    {it.c.link && (
+                      <Link to={it.c.link.path} className="inline-flex items-center gap-1 font-mono text-xs font-bold underline underline-offset-4 hover:bg-yellow-300">
+                        {it.c.link.label} <ArrowUpRight size={14} />
+                      </Link>
+                    )}
+                  </div>
+                </details>
+              ))}
+            </div>
           </div>
+        )}
+
+        <div className="flex flex-col sm:flex-row gap-3 justify-end">
+          {wrong.length > 0 && (
+            <button onClick={() => start(wrong.map(w => w.c))}
+              className="bg-primary px-6 py-3 font-bold flex items-center justify-center gap-2 shadow-sm border-[3px] border-black">
+              <RotateCcw size={18} /> Yanlışları tekrar çöz
+            </button>
+          )}
+          <button onClick={() => setPhase('select')}
+            className="bg-white px-6 py-3 font-bold flex items-center justify-center gap-2 shadow-sm border-[3px] border-black">
+            <RefreshCw size={18} /> Yeni test
+          </button>
         </div>
       </Shell>
     );
@@ -215,74 +294,84 @@ const CaseStudies: React.FC = () => {
 
   return (
     <Shell>
-      <div className="bg-white rounded-2xl shadow-lg border border-slate-200">
-        <div className="w-full bg-slate-100 h-2 rounded-t-2xl overflow-hidden">
-          <div className="bg-indigo-500 h-2 transition-all duration-300" style={{ width: `${((index + 1) / items.length) * 100}%` }} />
-        </div>
+      {/* Question map: each square is a question; colour shows the result, click to jump */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <span className="font-mono text-sm"><strong>Soru {index + 1}</strong> / {items.length}</span>
+        <span className="flex items-center gap-4 font-mono text-sm">
+          <span>Doğru: <strong>{score}</strong></span>
+          <button onClick={finish} className="underline underline-offset-4 hover:bg-yellow-300 px-1">Testi bitir</button>
+        </span>
+      </div>
+      <nav aria-label="Sorular" className="flex flex-wrap gap-1.5 mb-6">
+        {items.map((it, i) => {
+          const a = answers[it.c.id];
+          const state = a === undefined ? 'bg-white' : a === it.correct ? 'bg-green-400' : 'bg-[#ff5a47]';
+          return (
+            <button key={it.c.id} onClick={() => goTo(i)} aria-current={i === index ? 'step' : undefined}
+              aria-label={`Soru ${i + 1}${a === undefined ? '' : a === it.correct ? ', doğru' : ', yanlış'}`}
+              className={`w-8 h-8 !min-h-0 border-black font-mono text-[11px] font-bold ${state} ${i === index ? 'border-[3px] outline outline-[3px] outline-offset-1 outline-black' : 'border-2'}`}>
+              {i + 1}
+            </button>
+          );
+        })}
+      </nav>
 
-        <div className="p-6 md:p-8">
-          <div className="flex flex-wrap justify-between items-center gap-2 mb-6">
-            <span className="text-sm font-bold text-indigo-600 tracking-wider uppercase">Soru {index + 1} / {items.length}</span>
-            <span className="flex items-center gap-4 text-sm text-slate-500">
-              <span>Puan: <strong className="text-slate-900">{score}</strong></span>
-              <button onClick={finish} className="underline">Testi bitir</button>
-            </span>
-          </div>
+      <article className="bg-white border-[3px] border-black shadow-sm">
+        {/* Case file header */}
+        <header className="bg-black text-white px-5 py-3 flex flex-wrap items-center gap-2">
+          <span className="font-mono text-sm font-bold">VAKA {pad(index + 1)}</span>
+          <span className="font-mono text-xs bg-yellow-300 text-black px-2 py-0.5 border-2 border-yellow-300">{topicLabels[item.c.topic]}</span>
+          {item.c.isNew && <span className="font-mono text-xs bg-white text-black px-2 py-0.5 flex items-center gap-1"><Sparkles size={12} /> TEMD 2026</span>}
+        </header>
 
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">{topicLabels[item.c.topic]}</span>
-            {item.c.isNew && <span className="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full flex items-center gap-1"><Sparkles size={12} /> TEMD 2026</span>}
-          </div>
-          <h3 className="text-lg font-bold text-slate-900 mb-3">{item.c.title}</h3>
+        <div className="p-5 md:p-8">
+          <h3 className="text-2xl md:text-3xl font-black leading-tight mb-4">{item.c.title}</h3>
+          <p className="text-slate-800 leading-relaxed md:text-lg">{item.c.description}</p>
 
-          <div className="mb-6 p-4 bg-slate-50 rounded-lg border border-slate-100">
-            <p className="text-slate-700 leading-relaxed">{item.c.description}</p>
-            {item.c.findings && (
-              <ul className="mt-3 grid sm:grid-cols-2 gap-x-6 gap-y-1">
-                {item.c.findings.map(f => (
-                  <li key={f} className="text-sm text-slate-800 flex gap-2"><span className="w-1.5 h-1.5 rounded-full bg-indigo-400 mt-2 shrink-0" />{f}</li>
-                ))}
-              </ul>
-            )}
-          </div>
+          {item.c.findings && (
+            <dl className="mt-5 grid sm:grid-cols-2 border-[3px] border-black bg-[#f2efe6]">
+              {item.c.findings.map((f, i) => {
+                const { label, value } = splitFinding(f);
+                return (
+                  <div key={f} className={`px-4 py-2.5 flex items-baseline justify-between gap-3 border-black ${i > 0 ? 'border-t-2' : ''} ${i === 1 ? 'sm:border-t-0' : ''} ${i % 2 === 1 ? 'sm:border-l-2' : ''}`}>
+                    <dt className="text-sm text-slate-700">{label}</dt>
+                    {value && <dd className="font-mono text-sm font-bold text-right">{value}</dd>}
+                  </div>
+                );
+              })}
+            </dl>
+          )}
 
-          <h4 className="text-xl font-bold text-slate-900 mb-4">{item.c.question}</h4>
+          <h4 className="text-lg md:text-xl font-extrabold mt-8 mb-4">{item.c.question}</h4>
 
-          <div className="space-y-3">
+          <div className="space-y-3" role="group" aria-label="Seçenekler">
             {item.options.map((option, idx) => {
-              let cls = 'w-full text-left p-4 rounded-xl border-2 transition-all duration-200 flex items-center gap-3 ';
-              if (answered) {
-                if (idx === item.correct) cls += 'border-green-500 bg-green-50 text-green-800';
-                else if (idx === selected) cls += 'border-red-500 bg-red-50 text-red-800';
-                else cls += 'border-slate-100 text-slate-400 opacity-60';
-              } else {
-                cls += 'border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700';
-              }
+              const right = answered && idx === item.correct;
+              const wrongPick = answered && idx === selected && !right;
+              const tone = right ? 'bg-green-400' : wrongPick ? 'bg-[#ff5a47]' : answered ? 'bg-white opacity-55' : 'bg-white hover:bg-yellow-100';
               return (
-                <button key={idx} onClick={() => choose(idx)} disabled={answered} className={cls}>
-                  <span className={`w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 text-xs font-bold
-                    ${answered && idx === item.correct ? 'border-green-600 bg-green-600 text-white'
-                      : answered && idx === selected ? 'border-red-500 text-red-500' : 'border-slate-300 text-slate-500'}`}>
-                    {answered && idx === item.correct ? <CheckCircle size={14} />
-                      : answered && idx === selected ? <XCircle size={14} />
-                      : String.fromCharCode(65 + idx)}
+                <button key={idx} onClick={() => choose(idx)} disabled={answered}
+                  className={`w-full text-left border-[3px] border-black flex items-stretch ${tone} ${!answered ? 'shadow-sm' : ''}`}>
+                  <span className={`w-12 shrink-0 flex items-center justify-center border-r-[3px] border-black font-mono font-bold ${right || wrongPick ? 'bg-black text-white' : 'bg-yellow-300'}`}>
+                    {right ? <Check size={18} strokeWidth={4} /> : wrongPick ? <X size={18} strokeWidth={4} /> : letter(idx)}
                   </span>
-                  {option}
+                  <span className="p-3.5 md:p-4 text-[15px] leading-snug">{option}</span>
                 </button>
               );
             })}
           </div>
 
           {answered && (
-            <div className="mt-8">
-              <div className={`p-5 rounded-xl ${isCorrect ? 'bg-green-100 text-green-900' : 'bg-red-50 text-red-900'}`} aria-live="polite">
-                <div className="font-bold mb-2 flex items-center gap-2 text-lg">
-                  {isCorrect ? <><CheckCircle className="text-green-600" /> Doğru!</> : <><XCircle className="text-red-600" /> Yanlış</>}
-                </div>
-                <p className="text-sm leading-relaxed">{item.c.explanation}</p>
+            <div className="mt-8 border-[3px] border-black" aria-live="polite">
+              <div className={`px-4 py-2 border-b-[3px] border-black font-mono font-bold flex items-center gap-2 ${isCorrect ? 'bg-green-400' : 'bg-[#ff5a47]'}`}>
+                {isCorrect ? <><Check size={18} strokeWidth={4} /> DOĞRU</> : <><X size={18} strokeWidth={4} /> YANLIŞ · doğru yanıt {letter(item.correct)}</>}
+              </div>
+              <div className="p-4 md:p-5 bg-white">
+                <p className="leading-relaxed">{item.c.explanation}</p>
                 {item.c.link && (
-                  <Link to={item.c.link.path} className="inline-flex items-center gap-1 mt-3 text-sm font-semibold underline underline-offset-2">
-                    {item.c.link.label} bölümüne git <ExternalLink size={14} />
+                  <Link to={item.c.link.path}
+                    className="mt-4 inline-flex items-center gap-2 px-3 py-2 border-[3px] border-black bg-yellow-300 font-mono text-xs font-bold hover:bg-yellow-200">
+                    Rehberde aç: {item.c.link.label} <ArrowUpRight size={14} />
                   </Link>
                 )}
               </div>
@@ -291,25 +380,23 @@ const CaseStudies: React.FC = () => {
         </div>
 
         <nav aria-label="Soru gezinme"
-          className="sticky bottom-0 z-10 grid grid-cols-3 items-center gap-2 px-4 md:px-8 py-3 bg-white/95 backdrop-blur border-t border-slate-200 rounded-b-2xl">
+          className="sticky bottom-0 z-10 grid grid-cols-3 items-center gap-2 px-3 md:px-6 py-3 bg-white border-t-[3px] border-black">
           <button onClick={prev} disabled={index === 0}
-            className="justify-self-start flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent">
-            <ArrowLeft size={18} /> <span>Önceki<span className="hidden sm:inline"> soru</span></span>
+            className="justify-self-start flex items-center gap-1.5 px-3 py-2 text-sm font-bold hover:bg-yellow-100 disabled:opacity-30 disabled:hover:bg-transparent">
+            <ArrowLeft size={18} /> <span>Önceki</span>
           </button>
           <button onClick={toHome}
-            className="justify-self-center flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">
-            <Home size={18} /> <span>Test<span className="hidden sm:inline"> ana sayfası</span></span>
+            className="justify-self-center flex items-center gap-1.5 px-3 py-2 text-sm font-bold hover:bg-yellow-100">
+            <Home size={18} /> <span className="hidden sm:inline">Test ayarları</span>
           </button>
           <button onClick={next}
-            className={`justify-self-end flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold transition-colors ${answered ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-200' : 'text-indigo-700 border border-indigo-200 hover:bg-indigo-50'}`}>
-            {isLast
-              ? <><span>Sonuçlar</span> <Trophy size={18} /></>
-              : answered
-                ? <><span>Sonraki<span className="hidden sm:inline"> soru</span></span> <ArrowRight size={18} /></>
-                : <><span className="sm:hidden">Atla</span><span className="hidden sm:inline">Soruyu atla</span> <ArrowRight size={18} /></>}
+            className={`justify-self-end flex items-center gap-1.5 px-4 py-2 text-sm font-bold border-[3px] border-black ${answered ? 'bg-primary shadow-sm' : 'bg-white'}`}>
+            {isLast ? <><span>Sonuçlar</span> <Flag size={18} /></>
+              : answered ? <><span>Sonraki</span> <ArrowRight size={18} /></>
+              : <><span>Atla</span> <ArrowRight size={18} /></>}
           </button>
         </nav>
-      </div>
+      </article>
     </Shell>
   );
 };
@@ -317,12 +404,12 @@ const CaseStudies: React.FC = () => {
 const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <section id="cases" className="pt-10 md:pt-12 pb-16">
     <div className="container mx-auto px-4">
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-5xl mx-auto">
         <PageHeader no="06" title="Vaka Testleri" icon={<BookOpen size={20} />}>
-          Birinci basamakta sık görülen 26 vakayla kendinizi sınayın. Her açıklama, ilgili rehber bölümüne bağlantı verir.
+          Birinci basamakta sık görülen {cases.length} vakayla kendinizi sınayın. Her açıklama, rehberin ilgili sekmesine bağlantı verir.
         </PageHeader>
+        <div className="max-w-4xl">{children}</div>
       </div>
-      <div className="max-w-3xl mx-auto">{children}</div>
     </div>
   </section>
 );

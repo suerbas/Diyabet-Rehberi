@@ -13,7 +13,7 @@ Hazırlayan: Dr. Suat ERBAŞ. Tasarım, içerik düzenlemesi ve yazılım ona ai
 - **Tedavi:** komorbiditeye göre tedavi seçici, ilaç sınıfları, eGFR'ye göre doz, Türkiye'de ruhsatlı ilaç listesi (TİTCK), insülin hesaplayıcıları
 - **Komplikasyonlar:** tarama takvimi, akut komplikasyonlar, KV risk ve LDL hedefi, böbrek ve göz, ayak, FIB-4
 - **Özel Durumlar:** gebelik, yaşlı, Ramazan, hasta günü ve cerrahi, steroid, çocuk ve genç
-- **Vaka Testleri:** 26 klinik vaka
+- **Vaka Testleri:** 41 klinik vaka (konu seçimi, soru sayısı, yanlışları tekrar çözme)
 
 Site hiçbir veri toplamaz; hesaplayıcılara girilen değerler tarayıcıdan çıkmaz.
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Activity, HeartPulse, ShieldAlert, Check } from 'lucide-react';
-import { SectionTitle, Card, Bullets, NumField, parseNum } from '../shared/ui';
+import { SectionTitle, Card, Bullets, NumField, parseNum, R } from '../shared/ui';
 
 type Ketone = 'bilinmiyor' | 'negatif' | 'pozitif';
 type Advice = { title: string; text: string[]; tone: string };
@@ -31,7 +31,7 @@ const ExerciseCheck: React.FC = () => {
   const [pg, setPg] = useState('');
   const [hypoRisk, setHypoRisk] = useState(true);
   const [ketone, setKetone] = useState<Ketone>('bilinmiyor');
-  const v = parseNum(pg);
+  const v = parseNum(pg, R.glucose);
   const advice = exerciseAdvice(v, hypoRisk, ketone);
 
   return (
@@ -39,7 +39,7 @@ const ExerciseCheck: React.FC = () => {
       <h4 className="font-bold text-lg text-slate-900 flex items-center gap-2"><ShieldAlert size={20} className="text-primary" /> Egzersiz öncesi glukoz kontrolü</h4>
       <p className="text-sm text-slate-500 mt-1 mb-4">Egzersizden hemen önce ölçülen değere göre öneri.</p>
       <div className="grid sm:grid-cols-2 gap-4 items-end">
-        <NumField label="Egzersiz öncesi PG" value={pg} onChange={setPg} placeholder="örn. 85" suffix="mg/dL" />
+        <NumField label="Egzersiz öncesi PG" value={pg} range={R.glucose} onChange={setPg} placeholder="örn. 85" suffix="mg/dL" />
         <button onClick={() => setHypoRisk(h => !h)} aria-pressed={hypoRisk}
           className={`flex items-center gap-3 p-2.5 rounded-xl border text-left text-sm ${hypoRisk ? 'border-primary bg-sky-50' : 'border-slate-200'}`}>
           <span className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${hypoRisk ? 'bg-primary border-primary text-white' : 'border-slate-300 bg-white'}`}>{hypoRisk && <Check size={14} />}</span>
@@ -69,14 +69,14 @@ const ExerciseCheck: React.FC = () => {
 
 const HeartRate: React.FC = () => {
   const [age, setAge] = useState('');
-  const a = parseNum(age);
+  const a = parseNum(age, R.age);
   const max = a !== null && a > 0 && a < 120 ? 220 - a : null;
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
       <h4 className="font-bold text-lg text-slate-900 flex items-center gap-2"><HeartPulse size={20} className="text-primary" /> Orta şiddet hedef nabız</h4>
       <p className="text-sm text-slate-500 mt-1 mb-4">Maksimal kalp hızının (220 − yaş) %50-70’i.</p>
       <div className="grid sm:grid-cols-2 gap-4 items-center">
-        <NumField label="Yaş" value={age} onChange={setAge} placeholder="örn. 55" suffix="yıl" />
+        <NumField label="Yaş" value={age} range={R.age} onChange={setAge} placeholder="örn. 55" suffix="yıl" />
         <div className="border border-sky-200 bg-sky-50 rounded-xl p-4 text-center" aria-live="polite">
           <div className="text-xs text-sky-700">Hedef nabız aralığı</div>
           <div className="text-2xl font-bold text-sky-900">{max !== null ? `${Math.round(max * 0.5)}-${Math.round(max * 0.7)} /dk` : '—'}</div>

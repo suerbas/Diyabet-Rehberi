@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { parseNum, numError, R } from '../shared/ui';
 import { CheckCircle2, AlertTriangle, XCircle } from 'lucide-react';
 
 type Status = 'ok' | 'dikkat' | 'hayir';
@@ -137,9 +138,10 @@ const statusStyle: Record<Status, { cls: string; icon: React.ReactNode; label: s
 const RenalDoseCheck: React.FC = () => {
   const [egfr, setEgfr] = useState(50);
   const [akoText, setAkoText] = useState('');
-  const ako = akoText.trim() === '' ? null : parseFloat(akoText.replace(',', '.'));
+  const ako = parseNum(akoText, R.acr);
+  const akoError = numError(akoText, R.acr, 'mg/g');
   const g = gCategory(egfr);
-  const a = ako !== null && !isNaN(ako) ? aCategory(ako) : null;
+  const a = ako !== null ? aCategory(ako) : null;
 
   const followUp = egfr < 15
     ? 'TEMD: eGFR < 15 veya diyalizde insülin dışı antihiperglisemik önerilmez (D). Nefroloji ile ortak izlem.'
@@ -166,7 +168,9 @@ const RenalDoseCheck: React.FC = () => {
           <label className="block">
             <span className="text-sm font-semibold text-slate-800">Spot idrar AKO (mg/g) — isteğe bağlı</span>
             <input type="text" inputMode="decimal" placeholder="örn. 45" value={akoText} onChange={e => setAkoText(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
+              aria-invalid={akoError ? true : undefined}
+              className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary ${akoError ? 'border-rose-500' : 'border-slate-300'}`} />
+            {akoError && <span className="block text-xs text-rose-700 mt-1" role="alert">{akoError}</span>}
           </label>
         </div>
         <div className="mt-5 flex flex-wrap gap-2 text-sm">

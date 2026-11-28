@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { FlaskConical, Calculator } from 'lucide-react';
-import { SectionTitle, DataTable, Card, Bullets, NumField, parseNum } from '../shared/ui';
+import { SectionTitle, DataTable, Card, Bullets, NumField, parseNum, R } from '../shared/ui';
 
 const LiverFib4: React.FC = () => {
   const [age, setAge] = useState('');
@@ -8,7 +8,7 @@ const LiverFib4: React.FC = () => {
   const [alt, setAlt] = useState('');
   const [plt, setPlt] = useState('');
 
-  const a = parseNum(age), s = parseNum(ast), l = parseNum(alt), p = parseNum(plt);
+  const a = parseNum(age, R.adultAge), s = parseNum(ast, R.enzyme), l = parseNum(alt, R.enzyme), p = parseNum(plt, R.platelet);
   // Platelets accepted as ×10³/µL; values like 142000 are converted
   const pltK = p !== null ? (p > 2000 ? p / 1000 : p) : null;
   const fib4 = a && s && l && pltK ? (a * s) / (pltK * Math.sqrt(l)) : null;
@@ -28,10 +28,10 @@ const LiverFib4: React.FC = () => {
         <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
           <h4 className="font-bold text-lg text-slate-900 flex items-center gap-2 mb-4"><Calculator size={20} className="text-primary" /> FIB-4 hesaplayıcı</h4>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <NumField label="Yaş" value={age} onChange={setAge} placeholder="örn. 61" suffix="yıl" />
-            <NumField label="AST" value={ast} onChange={setAst} placeholder="örn. 54" suffix="U/L" />
-            <NumField label="ALT" value={alt} onChange={setAlt} placeholder="örn. 48" suffix="U/L" />
-            <NumField label="Trombosit" value={plt} onChange={setPlt} placeholder="örn. 142" suffix="×10³/µL" />
+            <NumField label="Yaş" value={age} range={R.adultAge} onChange={setAge} placeholder="örn. 61" suffix="yıl" />
+            <NumField label="AST" value={ast} range={R.enzyme} onChange={setAst} placeholder="örn. 54" suffix="U/L" />
+            <NumField label="ALT" value={alt} range={R.enzyme} onChange={setAlt} placeholder="örn. 48" suffix="U/L" />
+            <NumField label="Trombosit" value={plt} range={R.platelet} onChange={setPlt} placeholder="örn. 142" suffix="×10³/µL" />
           </div>
           <p className="text-xs text-slate-500 mt-2">FIB-4 = (Yaş × AST) / (Trombosit × √ALT). Trombosit 142000 gibi girilirse otomatik çevrilir.</p>
           <div className="mt-5" aria-live="polite">

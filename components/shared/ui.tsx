@@ -60,21 +60,62 @@ export const DataTable: React.FC<{ head: string[]; rows: React.ReactNode[][]; fi
   </>
 );
 
-export const NumField: React.FC<{ label: string; value: string; onChange: (v: string) => void; placeholder?: string; suffix?: string }> = ({ label, value, onChange, placeholder, suffix }) => (
-  <label className="block">
-    <span className="text-sm font-semibold text-slate-800">{label}</span>
-    <div className="mt-1 flex items-center rounded-lg border border-slate-300 focus-within:ring-2 focus-within:ring-primary bg-white">
-      <input type="text" inputMode="decimal" value={value} placeholder={placeholder} onChange={e => onChange(e.target.value)}
-        className="w-full px-3 py-2 text-sm rounded-lg focus:outline-none" />
-      {suffix && <span className="px-3 text-xs text-slate-500 whitespace-nowrap">{suffix}</span>}
-    </div>
-  </label>
-);
+/* Plausible input ranges for the calculators; a value outside its range is treated as empty
+   (no result is shown) and the field explains why. */
+export type Range = readonly [number, number];
+export const R = {
+  glucose: [20, 1000],
+  a1c: [3, 20],
+  age: [1, 120],
+  adultAge: [18, 120],
+  weight: [2, 400],
+  height: [50, 250],
+  insulinDose: [0, 500],
+  carbs: [0, 500],
+  enzyme: [1, 10000],
+  platelet: [1, 2000000],
+  ldl: [5, 600],
+  steroid: [0, 2000],
+  acr: [0, 10000],
+} as const satisfies Record<string, Range>;
 
-export const parseNum = (s: string): number | null => {
+const toNum = (s: string): number | null => {
   if (s.trim() === '') return null;
-  const n = parseFloat(s.replace(',', '.'));
-  return isNaN(n) ? null : n;
+  const n = Number(s.trim().replace(',', '.'));
+  return isFinite(n) ? n : null;
+};
+
+export const parseNum = (s: string, range?: Range): number | null => {
+  const n = toNum(s);
+  if (n === null || (range && (n < range[0] || n > range[1]))) return null;
+  return n;
+};
+
+const fmtRange = (r: Range) => `${r[0].toLocaleString('tr-TR')}-${r[1].toLocaleString('tr-TR')}`;
+
+/* Message for a field whose text is not a number or is outside its range; null when fine or empty */
+export const numError = (value: string, range?: Range, suffix?: string): string | null => {
+  const n = toNum(value);
+  return value.trim() === '' ? null
+    : n === null ? 'Sayı girin (ondalık için virgül kullanılabilir).'
+    : range && (n < range[0] || n > range[1]) ? `Beklenen aralık: ${suffix === '%' ? '%' + fmtRange(range) : fmtRange(range) + (suffix ? ' ' + suffix : '')}.`
+    : null;
+};
+
+export const NumField: React.FC<{ label: string; value: string; onChange: (v: string) => void; placeholder?: string; suffix?: string; range?: Range }> = ({ label, value, onChange, placeholder, suffix, range }) => {
+  const error = numError(value, range, suffix);
+  return (
+    <label className="block">
+      <span className="text-sm font-semibold text-slate-800">{label}</span>
+      <div className={`mt-1 flex items-center rounded-lg border focus-within:ring-2 focus-within:ring-primary bg-white ${error ? 'border-rose-500' : 'border-slate-300'}`}>
+        <input type="text" inputMode="decimal" value={value} placeholder={placeholder} onChange={e => onChange(e.target.value)}
+          aria-invalid={error ? true : undefined}
+          className="w-full px-3 py-2 text-sm rounded-lg focus:outline-none" />
+        {suffix && <span className="px-3 text-xs text-slate-500 whitespace-nowrap">{suffix}</span>}
+      </div>
+      {error && <span className="block text-xs text-rose-700 mt-1" role="alert">{error}</span>}
+    </label>
+  );
 };
 
 /* Editorial page header: oversized outlined section number + title, left aligned */

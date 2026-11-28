@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Baby, FlaskConical, Pill, RotateCcw, CalendarCheck } from 'lucide-react';
-import { SectionTitle, DataTable, Card, Bullets, NumField, parseNum } from '../shared/ui';
+import { SectionTitle, DataTable, Card, Bullets, NumField, parseNum, R } from '../shared/ui';
 
 type Verdict = { title: string; detail: string; tone: string };
 const tones = {
@@ -51,9 +51,9 @@ const GdmInterpreter: React.FC = () => {
   const [g50, setG50] = useState(''); const [f, setF] = useState(''); const [x1, setX1] = useState(''); const [x2, setX2] = useState(''); const [x3, setX3] = useState('');
   const reset = () => { [setA, setB, setC, setG50, setF, setX1, setX2, setX3].forEach(s => s('')); };
   const v = mode === 'one'
-    ? oneStep(parseNum(a), parseNum(b), parseNum(c))
-    : twoStep(parseNum(g50), parseNum(f), parseNum(x1), parseNum(x2), parseNum(x3));
-  const g50n = parseNum(g50);
+    ? oneStep(parseNum(a, R.glucose), parseNum(b, R.glucose), parseNum(c, R.glucose))
+    : twoStep(parseNum(g50, R.glucose), parseNum(f, R.glucose), parseNum(x1, R.glucose), parseNum(x2, R.glucose), parseNum(x3, R.glucose));
+  const g50n = parseNum(g50, R.glucose);
 
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
@@ -70,21 +70,21 @@ const GdmInterpreter: React.FC = () => {
       </div>
       {mode === 'one' ? (
         <div className="grid sm:grid-cols-3 gap-4">
-          <NumField label="Açlık" value={a} onChange={setA} placeholder="örn. 98" suffix="mg/dL" />
-          <NumField label="1. saat" value={b} onChange={setB} placeholder="örn. 188" suffix="mg/dL" />
-          <NumField label="2. saat" value={c} onChange={setC} placeholder="örn. 162" suffix="mg/dL" />
+          <NumField label="Açlık" value={a} range={R.glucose} onChange={setA} placeholder="örn. 98" suffix="mg/dL" />
+          <NumField label="1. saat" value={b} range={R.glucose} onChange={setB} placeholder="örn. 188" suffix="mg/dL" />
+          <NumField label="2. saat" value={c} range={R.glucose} onChange={setC} placeholder="örn. 162" suffix="mg/dL" />
         </div>
       ) : (
         <div className="space-y-4">
           <div className="grid sm:grid-cols-3 gap-4">
-            <NumField label="50 g tarama, 1. saat (tok)" value={g50} onChange={setG50} placeholder="örn. 152" suffix="mg/dL" />
+            <NumField label="50 g tarama, 1. saat (tok)" value={g50} range={R.glucose} onChange={setG50} placeholder="örn. 152" suffix="mg/dL" />
           </div>
           {g50n !== null && g50n >= 140 && (
             <div className="grid sm:grid-cols-4 gap-4">
-              <NumField label="100 g açlık" value={f} onChange={setF} suffix="mg/dL" />
-              <NumField label="1. saat" value={x1} onChange={setX1} suffix="mg/dL" />
-              <NumField label="2. saat" value={x2} onChange={setX2} suffix="mg/dL" />
-              <NumField label="3. saat" value={x3} onChange={setX3} suffix="mg/dL" />
+              <NumField label="100 g açlık" value={f} range={R.glucose} onChange={setF} suffix="mg/dL" />
+              <NumField label="1. saat" value={x1} range={R.glucose} onChange={setX1} suffix="mg/dL" />
+              <NumField label="2. saat" value={x2} range={R.glucose} onChange={setX2} suffix="mg/dL" />
+              <NumField label="3. saat" value={x3} range={R.glucose} onChange={setX3} suffix="mg/dL" />
             </div>
           )}
         </div>

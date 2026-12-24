@@ -20,6 +20,7 @@ const Y = { section: 'Yaşam Tarzı', path: '/yasam-tarzi' };
 const T = { section: 'Tedavi', path: '/tedavi' };
 const K = { section: 'Komplikasyonlar', path: '/komplikasyonlar' };
 const O = { section: 'Özel Durumlar', path: '/ozel-durumlar' };
+const A = { section: 'ADA 2027', path: '/ada-2027' };
 
 export const searchIndex: SearchEntry[] = [
   // Risk & Tanı
@@ -161,6 +162,11 @@ export const searchIndex: SearchEntry[] = [
     keywords: ['çocuk', 'ergen', 'adolesan', 'pediatrik', 'okul', 'çocukta tip 1', 'aynı gün sevk', 'çocuk obezite'] },
 
   // Genel
+  { ...A, title: 'ADA 2027’de ne değişti?',
+    keywords: ['ADA', 'ADA 2027', 'ADA standartları', 'Amerikan Diyabet Derneği', 'Standards of Care', 'yeni kılavuz', 'güncelleme', 'yenilik', 'TEMD ADA farkı', 'PREVENT'] },
+  { ...A, focus: 'Sürekli glukoz ölçümü', title: 'CGM kimlere? ADA 2027 ve TEMD', keywords: ['CGM', 'sensör', 'sürekli glukoz ölçümü', 'sürekli glukoz izlemi', 'Libre'] },
+  { ...A, focus: 'HbA1c güvenilmezse GMI', title: 'HbA1c yerine GMI', keywords: ['GMI', 'glukoz yönetim göstergesi', 'eA1c', 'tahmini HbA1c'] },
+  { ...A, focus: 'Malnütrisyonla ilişkili', title: 'Malnütrisyonla ilişkili diyabet', keywords: ['malnütrisyon diyabeti', 'tip 5 diyabet', 'zayıf hastada diyabet'] },
   { section: 'Vaka Testleri', path: '/vaka-testleri', title: 'Vaka testleri',
     keywords: ['test', 'quiz', 'soru', 'vaka', 'sınav', 'kendini dene', 'olgu'] },
   { section: 'Genel Bakış', path: '/', focus: 'Türkiye’de erişkin diyabet sıklığı', title: 'Türkiye’de diyabet sıklığı',

@@ -96,7 +96,7 @@ const DrugList: React.FC = () => {
 
       <p className="text-xs text-slate-700 flex gap-2">
         <Info size={14} className="shrink-0 mt-0.5" aria-hidden="true" />
-        <span>Ruhsatlı olmak ürünün piyasada bulunduğu anlamına gelmez. Liste haftalık yenilenir; güncel durum ve geri ödeme için TİTCK ve SGK listelerine bakın. Dozlar erişkin tip 2 diyabet içindir ve hastaya göre bireyselleştirilir.</span>
+        <span>Ruhsatlı olmak ürünün piyasada bulunduğu anlamına gelmez. Liste {titckListDate} tarihlidir ve otomatik yenilenmez; güncel durum ve geri ödeme için TİTCK ve SGK listelerine bakın. Dozlar erişkin tip 2 diyabet içindir ve hastaya göre bireyselleştirilir.</span>
       </p>
 
       <div aria-live="polite" className="sr-only">{q ? `${groups.reduce((n, g) => n + g.items.length, 0)} etken madde bulundu` : ''}</div>

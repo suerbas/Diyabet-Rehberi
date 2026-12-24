@@ -386,7 +386,7 @@ export const cases: CaseStudy[] = [
       'Acil ortopedi sevki gerekir',
     ],
     correctAnswer: 1,
-    explanation: 'Ipswich testinde her iki ayağın 1., 3. ve 5. parmak pulpasına 1-2 saniye hafifçe dokunulur; 6 dokunuştan ≥ 2’sinin hissedilmemesi koruyucu duyu kaybını gösterir ve 10 g monofilaman ile uyumludur. Duyu kaybına deformite veya PAH eşlik ediyorsa 1-3 ayda bir takip önerilir.',
+    explanation: 'Ipswich testinde her iki ayağın 1., 3. ve 5. parmak pulpasına 1-2 saniye hafifçe dokunulur; 6 dokunuştan ≥ 2’sinin hissedilmemesi koruyucu duyu kaybını gösterir ve 10 g monofilaman ile uyumludur. Duyu kaybına deformite veya PAH eşlik ediyorsa 3-6 ayda bir, ülser veya amputasyon öyküsü ya da son dönem böbrek hastalığı eşlik ediyorsa 1-3 ayda bir takip önerilir.',
     link: at(L.komp, 'ayak', 'Nöropati & Ayak'),
   },
   {

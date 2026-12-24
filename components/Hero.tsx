@@ -121,6 +121,17 @@ const Hero: React.FC = () => {
             </Link>
           ))}
         </div>
+        <Link to="/ada-2027"
+          className="section-card group mt-5 bg-yellow-300 border border-slate-200 rounded-xl shadow-sm p-5 flex items-center justify-between gap-4">
+          <span className="flex flex-col sm:flex-row sm:items-center gap-x-5 gap-y-1">
+            <span className="font-mono text-sm font-bold">YENİ · Aralık 2026</span>
+            <span>
+              <span className="block text-xl font-bold text-slate-900">ADA 2027’de ne değişti?</span>
+              <span className="block text-sm text-slate-900 mt-1">Yeni Amerikan standartlarının TEMD 2026’dan ayrıldığı ve onunla örtüştüğü noktalar.</span>
+            </span>
+          </span>
+          <ArrowUpRight size={24} className="shrink-0 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden="true" />
+        </Link>
       </section>
     </>
   );

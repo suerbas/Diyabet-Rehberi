@@ -63,7 +63,7 @@ const IpswichTest: React.FC = () => {
         {lossOfSensation ? (
           <div className="rounded-xl border border-rose-200 bg-rose-50 text-rose-900 p-4">
             <div className="font-bold">Koruyucu duyu kaybı ({missed}/6 dokunuş hissedilmedi)</div>
-            <p className="text-sm mt-1">Yüksek ayak ülseri riski. Deformite veya PAH da varsa 1-3 ayda bir ayak kontrolü, özel tabanlık/ayakkabı ve ayak bakımı eğitimi.</p>
+            <p className="text-sm mt-1">Ayak ülseri riski artmış. Ayak kontrolü 6-12 ayda bir; deformite veya PAH da varsa 3-6 ayda bir; ülser veya amputasyon öyküsü ya da son dönem böbrek hastalığı varsa 1-3 ayda bir. Özel tabanlık/ayakkabı ve ayak bakımı eğitimi.</p>
           </div>
         ) : complete ? (
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 p-4">
@@ -149,7 +149,7 @@ const NeuropathyFoot: React.FC = () => (
         <Card title="Nemlendir">Taban ve topuğa krem; parmak aralarına sürülmez.</Card>
         <Card title="Ayakkabı ve çorap">Geniş burunlu, dikişsiz, yumuşak içli; pamuklu, sıkmayan çorap. Yalınayak yürünmez.</Card>
         <Card title="Yasaklar" tone="red">Nasır bandı/ilacı, sıcak su torbası, kesici aletle kendi kendine müdahale.</Card>
-        <Card title="Takip sıklığı">Duyu kaybı + deformite/PAH varsa 1-3 ayda bir; risk yoksa yıllık.</Card>
+        <Card title="Takip sıklığı">Risk yoksa yılda bir. Yalnız duyu kaybı veya PAH: 6-12 ay. Duyu kaybı, PAH ve deformiteden ikisi: 3-6 ay. Duyu kaybı veya PAH’a ülser/amputasyon öyküsü ya da son dönem böbrek hastalığı eşlik ediyorsa: 1-3 ay (TEMD Tablo 14.3).</Card>
       </div>
     </div>
   </div>

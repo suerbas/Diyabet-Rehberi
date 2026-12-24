@@ -16,6 +16,7 @@ const Treatment = lazyPage(() => import('./components/Treatment'));
 const Complications = lazyPage(() => import('./components/Complications'));
 const SpecialGroups = lazyPage(() => import('./components/SpecialGroups'));
 const CaseStudies = lazyPage(() => import('./components/CaseStudies'));
+const AdaUpdate = lazyPage(() => import('./components/AdaUpdate'));
 
 const PageLoading: React.FC = () => (
   <div className="max-w-5xl mx-auto px-4 py-24 font-mono text-sm text-slate-700" role="status">Yükleniyor…</div>
@@ -109,6 +110,11 @@ const App: React.FC = () => {
             <Route path="/vaka-testleri" element={
               <div>
                 <CaseStudies />
+              </div>
+            } />
+            <Route path="/ada-2027" element={
+              <div>
+                <AdaUpdate />
               </div>
             } />
             <Route path="*" element={<NotFound />} />

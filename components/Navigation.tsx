@@ -13,6 +13,7 @@ const navItems: NavItem[] = [
   { id: 'complications', label: 'Komplikasyonlar', path: '/komplikasyonlar' },
   { id: 'special', label: 'Özel Durumlar', path: '/ozel-durumlar' },
   { id: 'cases', label: 'Vaka Testleri', path: '/vaka-testleri' },
+  { id: 'ada', label: 'ADA 2027', path: '/ada-2027' },
 ];
 
 const Navigation: React.FC = () => {
@@ -20,19 +21,19 @@ const Navigation: React.FC = () => {
   return (
     <nav className={`fixed w-full z-50 transition-all duration-300 bg-white border-b-[3px] border-black py-2.5`}>
       <div className="container mx-auto px-4 flex justify-between items-center">
-        <Link to="/" aria-label="Diyabet Rehberi ana sayfa" className="cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+        <Link to="/" aria-label="Diyabet Rehberi ana sayfa" className="cursor-pointer shrink-0 whitespace-nowrap" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
           <Logo />
         </Link>
 
         <div className="flex items-center gap-2 xl:gap-3">
         {/* Desktop Menu */}
-        <div className="hidden lg:flex gap-0.5">
+        <div className="hidden xl:flex gap-0.5">
           {navItems.map((item) => (
             <NavLink
               key={item.id}
               to={item.path}
               className={({ isActive }) => `
-                nav-link px-3 xl:px-4 py-2 text-[13px] border-2 transition-colors duration-150
+                nav-link whitespace-nowrap px-2.5 2xl:px-4 py-2 text-[13px] border-2 transition-colors duration-150
                 ${isActive
                   ? 'bg-yellow-300 text-black border-black'
                   : 'text-slate-800 border-transparent hover:border-black'
@@ -47,7 +48,7 @@ const Navigation: React.FC = () => {
         <SiteSearch />
 
         {/* Mobile Toggle */}
-        <button className="lg:hidden w-11 h-11 flex items-center justify-center border-2 border-black bg-white" onClick={() => setIsOpen(!isOpen)}
+        <button className="xl:hidden w-11 h-11 flex items-center justify-center border-2 border-black bg-white" onClick={() => setIsOpen(!isOpen)}
           aria-label={isOpen ? 'Menüyü kapat' : 'Menüyü aç'} aria-expanded={isOpen} aria-controls="mobile-menu">
           {isOpen ? (
             <X size={28} className="text-slate-800" />
@@ -60,7 +61,7 @@ const Navigation: React.FC = () => {
 
       {/* Mobile Menu */}
       {isOpen && (
-        <div id="mobile-menu" className="lg:hidden absolute top-full left-0 w-full bg-white border-b-[3px] border-black py-2 px-4 flex flex-col menu-drop">
+        <div id="mobile-menu" className="xl:hidden absolute top-full left-0 w-full bg-white border-b-[3px] border-black py-2 px-4 flex flex-col menu-drop">
           {navItems.map((item, i) => (
             <NavLink
               key={item.id}

@@ -119,13 +119,13 @@ export const NumField: React.FC<{ label: string; value: string; onChange: (v: st
 };
 
 /* Editorial page header: oversized outlined section number + title, left aligned */
-export const PageHeader: React.FC<{ no: string; title: string; icon?: React.ReactNode; children?: React.ReactNode }> = ({ no, title, icon, children }) => (
+export const PageHeader: React.FC<{ no: string; title: string; icon?: React.ReactNode; badge?: string; children?: React.ReactNode }> = ({ no, title, icon, badge = 'TEMD 2026 ile güncellendi', children }) => (
   <header className="page-header mb-8 md:mb-10 pb-6 border-b-[3px] border-black grid md:grid-cols-[auto_1fr] gap-x-10 gap-y-2 md:items-end">
     <div className="num-outline font-mono font-bold leading-none text-[64px] md:text-[120px] select-none" aria-hidden="true">{no}</div>
     <div>
       <div className="flex items-center gap-3 mb-3">
         {icon && <span className="w-9 h-9 flex items-center justify-center bg-white border-2 border-black">{icon}</span>}
-        <span className="inline-block text-xs font-bold uppercase tracking-wider bg-yellow-300 border-2 border-black px-2 py-1">TEMD 2026 ile güncellendi</span>
+        <span className="inline-block text-xs font-bold uppercase tracking-wider bg-yellow-300 border-2 border-black px-2 py-1">{badge}</span>
       </div>
       <h2 className="text-3xl md:text-5xl font-bold text-slate-900 leading-[1.05]">{title}</h2>
       {children && <p className="text-slate-700 mt-3 max-w-3xl md:text-lg">{children}</p>}
